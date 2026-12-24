@@ -34,6 +34,14 @@ class Reglage:
     pas: int = 7                # jours entre deux estimations
 
 
+# Versions publiées. Une version ne change jamais : une amélioration prend un nouveau nom.
+VERSIONS = {
+    "ecm-v1": Reglage(730, "absolue", "complet"),        # la seule jugée pour la victoire
+    "ecm-sym-v1": Reglage(730, "absolue", "symetrique"),
+    "sans-gros-v1": Reglage(730, "absolue", "sans_gros"),
+}
+
+
 def remise_ttc(dates: pd.DatetimeIndex, chemin: str | Path = EVENEMENTS) -> pd.Series:
     """Remise de l'État en c/L TTC à chaque date (0 en dehors)."""
     ev = pd.read_csv(chemin, parse_dates=["date_effet", "date_fin"])

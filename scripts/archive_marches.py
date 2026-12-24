@@ -43,11 +43,11 @@ SERIES_EIA = [
 ]
 
 
-def url_eia() -> str:
-    """URL de l'API v2, limitée à la fenêtre utile. Vide si la clé manque."""
+def url_eia(jours: int = FENETRE_JOURS) -> str:
+    """URL de l'API v2, limitée aux derniers jours. Vide si la clé manque."""
     if not CLE_EIA:
         return ""
-    debut = (datetime.now(timezone.utc) - timedelta(days=FENETRE_JOURS)).strftime("%Y-%m-%d")
+    debut = (datetime.now(timezone.utc) - timedelta(days=jours)).strftime("%Y-%m-%d")
     params = [("api_key", CLE_EIA), ("frequency", "daily"), ("data[0]", "value"), ("start", debut),
               ("sort[0][column]", "period"), ("sort[0][direction]", "asc"), ("length", "5000")]
     params += [("facets[series][]", s) for s in SERIES_EIA]
