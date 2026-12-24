@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.DS_Store
+# Données brutes volumineuses : téléchargées à la main, jamais committées
+data/brut/
+.claude/
