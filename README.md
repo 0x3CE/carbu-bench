@@ -15,6 +15,7 @@ et mieux que « demain = aujourd'hui » ? Règles du duel : voir `CLAUDE.md`. Ch
 - `scripts/archive_marches.py` → `data/marches/` : horodatage des cotations, pour mesurer leur délai de publication.
 - `carbu/modele_ecm.py` : modèle à correction d'erreur asymétrique. `scripts/etape2_ecm.py` → `resultats/etape2_ecm.md` : comparaison au naïf hors échantillon.
 - `carbu/probabilites.py` : probabilités de baisse, de stabilité et de hausse. Leur fiabilité : `scripts/etape3_probas.py` → `resultats/etape3_probas.md`.
+- `carbu/prudence.py` : corrections de la surconfiance, testées et non retenues. `scripts/etape4_prudence.py` → `resultats/etape4_prudence.md`.
 - `scripts/publier.py` → `data/nous/` : prévision du jour, avant 05:00 UTC (`--essai --local` pour l'afficher sans l'enregistrer).
 - `scripts/duel.py` → `resultats/duel.md` : tableau du duel, mis à jour chaque nuit.
 - `docs/` : le site (GitHub Pages), sans dépendance ni build. Quatre pages (`index`, `stations`, `previsions`, `comprendre`), `y.html` (choix de l'appli après le QR code), `css/`, `js/` (modules). `scripts/page.py` prépare `docs/donnees.json` chaque nuit.
