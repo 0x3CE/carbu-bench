@@ -19,6 +19,13 @@ def test_fiabilite_lue_dans_le_rapport():
     assert n["baisse"] == n["hausse"] > 0  # la page les met côte à côte
 
 
+def test_precision_identique_au_rapport():
+    p = page.precision(page.RACINE / "resultats" / "etape2_ecm.csv")
+    assert p["gazole"][-1] == {"h": 7, "modele": 1.96, "naif": 2.01}
+    assert p["e10"][-1] == {"h": 7, "modele": 1.50, "naif": 1.56}
+    assert [x["h"] for x in p["e10"]] == list(range(1, 8))
+
+
 def test_page_reprend_la_prevision_jugee(tmp_path):
     fabriquer(tmp_path, 20)
     prev = pd.read_csv(tmp_path / "nous/2027-01-15.csv").assign(q10_c=-2.0, q90_c=2.0)

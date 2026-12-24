@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prépare docs/donnees.json, lu par la page web docs/index.html.
+"""Prépare docs/donnees.json, lu par le site (docs/js/donnees.js).
 
 Prend la dernière prévision publiée dans data/nous/. S'il n'y en a aucune,
 calcule un essai avec data/brut (option --local), signalé comme tel sur la page.
@@ -36,6 +36,15 @@ def fiabilite(chemin: Path) -> list[dict]:
             for i, _, _, a, o, n in re.findall(motif, chemin.read_text(encoding="utf-8"))]
 
 
+def precision(chemin: Path) -> dict:
+    """MAE (c/L) du modèle et du « prix inchangé » par horizon, toutes années de resultats/etape2_ecm.csv."""
+    d = pd.read_csv(chemin)
+    d["modele"], d["naif"] = d["mae_modele_c"] * d["n"], d["mae_naif_c"] * d["n"]
+    s = d.groupby(["carburant", "horizon"])[["modele", "naif", "n"]].sum()
+    return {c: [{"h": int(h), "modele": round(r.modele / r.n, 2), "naif": round(r.naif / r.n, 2)}
+                for h, r in s.loc[c].iterrows()] for c in duel.JUGES}
+
+
 def suivi(donnees: Path) -> dict:
     """Nos prévisions à J+7 arrivées à échéance : nombre et erreur moyenne (c/L)."""
     chiffrex, prix = duel.lire_chiffrex(donnees / "chiffrex" / "national")
@@ -54,7 +63,8 @@ def construire(prev: pd.DataFrame, prix: pd.DataFrame, donnees: Path, officielle
     j = pd.Timestamp(prev["date_prevision"].iloc[0])
     sortie = {"genere_le_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
               "date_prevision": f"{j:%Y-%m-%d}", "officielle": officielle, "carburants": {},
-              "suivi": suivi(donnees), "fiabilite": fiabilite(RACINE / "resultats" / "etape3_probas.md")}
+              "suivi": suivi(donnees), "fiabilite": fiabilite(RACINE / "resultats" / "etape3_probas.md"),
+              "precision": precision(RACINE / "resultats" / "etape2_ecm.csv")}
     for c in duel.JUGES:
         passe = prix[c].dropna()[:j - pd.Timedelta(days=1)].tail(HISTORIQUE)
         p = prev[(prev.carburant == c) & (prev.modele == duel.JUGEE)].sort_values("horizon")

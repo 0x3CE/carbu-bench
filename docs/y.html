@@ -6,16 +6,16 @@
 <meta name="robots" content="noindex">
 <title>Itinéraire vers la station</title>
 <style>
-:root{color-scheme:light dark}
+:root{color-scheme:light}
 [hidden]{display:none!important}
-body{margin:0;min-height:100svh;box-sizing:border-box;padding:32px 20px;background:#ffd21f;color:#191919;font:18px/1.45 system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;justify-content:center}
+body{margin:0;min-height:100svh;box-sizing:border-box;padding:32px 20px;background:#173C32;color:#fff;font:18px/1.45 Inter,system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;justify-content:center}
 main{width:100%;max-width:420px;margin:auto}
 h1{font-size:40px;line-height:1.05;letter-spacing:-.03em;margin:0 0 10px}
 p{margin:0 0 20px}
 nav{display:grid;gap:12px}
-nav a{display:flex;align-items:center;justify-content:center;min-height:60px;border-radius:14px;border:2px solid #191919;color:#191919;font-weight:650;font-size:20px;text-decoration:none}
-nav a.un{order:-1;min-height:84px;background:#191919;color:#fff;font-size:24px}
-a:focus-visible{outline:4px solid #257de0;outline-offset:3px}
+nav a{display:flex;align-items:center;justify-content:center;min-height:60px;border-radius:14px;border:1.5px solid #A5E6C1;color:#fff;font-weight:650;font-size:20px;text-decoration:none}
+nav a.un{order:-1;min-height:84px;background:#A5E6C1;color:#173C32;font-size:24px}
+a:focus-visible{outline:4px solid #fff;outline-offset:3px}
 small{display:block;margin-top:20px;font-size:15px}
 </style>
 </head>
@@ -30,7 +30,7 @@ small{display:block;margin-top:20px;font-size:15px}
     <a id="autre">Autre appli installée</a>
   </nav>
   <small id="note">Votre choix sera proposé en premier la prochaine fois.</small>
-  <p><a id="retour" href="./" hidden>Chercher une station</a></p>
+  <p><a id="retour" href="stations.html" style="color:#A5E6C1" hidden>Chercher une station</a></p>
 </main>
 <script>
 {

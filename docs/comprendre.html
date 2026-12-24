@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Comprendre les prix et nos prévisions | Carbu-Bench</title>
+<meta name="description" content="D'où viennent les prix, comment fonctionne la prévision, à quel point elle se trompe et quelles sont ses limites.">
+<meta name="theme-color" content="#173C32">
+<link rel="canonical" href="https://0x3ce.github.io/carbu-bench/comprendre.html">
+<meta property="og:title" content="Comprendre les prix et nos prévisions | Carbu-Bench">
+<meta property="og:description" content="D'où viennent les prix, comment fonctionne la prévision, à quel point elle se trompe et quelles sont ses limites.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://0x3ce.github.io/carbu-bench/comprendre.html">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/composants.css">
+<link rel="stylesheet" href="css/pages.css">
+<script type="module" src="js/page-comprendre.js"></script>
+</head>
+<body class="comprendre">
+<a class="passer" href="#contenu">Aller au contenu</a>
+<header class="haut">
+  <div class="large">
+    <a class="logo" href="./"><img src="icone.svg" alt="" width="32" height="32">Carbu-Bench</a>
+    <nav class="menu" aria-label="Principal">
+      <a href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Accueil</a>
+      <a href="stations.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.3 7-11.6A7 7 0 0 0 5 9.4C5 14.7 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Stations</a>
+      <a href="previsions.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 3 7-8M15 6h5v5"/></svg>Prévisions</a>
+      <a href="comprendre.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.1"/></svg>Comprendre</a>
+    </nav>
+  </div>
+</header>
+<main id="contenu">
+<div class="large texte">
+  <h1>Comment Carbu-Bench prévoit les prix</h1>
+  <p class="chapo">Le prix à la pompe suit celui du marché de gros, avec quelques jours de retard. C'est ce retard qui rend une prévision possible.</p>
+  <ol class="etapes">
+    <li><strong>Nous relevons les prix.</strong> Les stations déclarent leurs prix à l'État. Nous suivons leur moyenne nationale jour après jour.</li>
+    <li><strong>Nous suivons le marché.</strong> Les cours du gazole et de l'essence cotés à New York, convertis en euros, annoncent souvent la suite.</li>
+    <li><strong>Nous comparons les deux.</strong> Si les stations gardent plus de marge que d'habitude, le prix a tendance à baisser. Si elles en gardent moins, il a tendance à monter.</li>
+    <li><strong>Nous donnons des chances, pas des certitudes.</strong> Les pourcentages viennent des erreurs récentes du modèle.</li>
+  </ol>
+  <p class="etat" id="erreur" hidden>Les mesures de précision ne se chargent pas. Réessayez dans quelques minutes.</p>
+  <section id="bloc-precision">
+    <div class="titre"><h2>À quel point nous nous trompons</h2><div class="segments" role="group" aria-label="Carburant"><button type="button" id="m-gazole" aria-pressed="false">Gazole</button><button type="button" id="m-e10" aria-pressed="false">SP95-E10</button></div></div>
+    <p id="precision-texte"></p>
+    <ul class="mesures" id="precision"></ul>
+    <p class="note">Erreur absolue moyenne (MAE) en centimes par litre, mesurée sur 2015-2026 en ne donnant au modèle que ce qui était connu à chaque date. Plus la barre est courte, mieux c'est. L'erreur quadratique (RMSE) n'est pas encore calculée.</p>
+  </section>
+  <section id="fiabilite">
+    <div id="bloc-fiabilite">
+      <h2>Quand nous annonçons 90 %, est-ce vrai ?</h2>
+      <p>Pas assez souvent. Voici ce que le modèle annonçait à 7 jours, et combien de fois c'est arrivé. Au-delà de 60 %, il est trop sûr de lui.</p>
+      <div class="deux"><div><h3>Baisse annoncée</h3><ul class="mesures" id="fiab-baisse"></ul></div><div><h3>Hausse annoncée</h3><ul class="mesures" id="fiab-hausse"></ul></div></div>
+      <h3>Depuis le lancement</h3>
+      <p id="suivi"></p>
+    </div>
+  </section>
+  <section>
+    <h2>Lire une prévision</h2>
+    <dl class="lexique">
+      <div><dt>Tendance marquée</dt><dd>Un scénario a au moins une chance sur deux.</dd></div>
+      <div><dt>Tendance fragile</dt><dd>Un sens a au moins 10 points d'avance sur l'autre, sans atteindre une chance sur deux.</dd></div>
+      <div><dt>Stable</dt><dd>Le prix bouge de moins de 1 centime par litre.</dd></div>
+      <div><dt>Fourchette probable</dt><dd>Le modèle y attend le prix 8 fois sur 10. Dans nos tests, il y était environ 3 fois sur 4.</dd></div>
+    </dl>
+  </section>
+  <section>
+    <h2>Les limites</h2>
+    <ul>
+      <li>Le modèle ne connaît ni les annonces politiques, ni les crises, ni les grèves. En 2022, il s'est trompé sur le gazole de 20 % de plus que « le prix ne bouge pas ».</li>
+      <li>Pour le gazole à 7 jours, son avance sur « le prix ne bouge pas » est trop faible pour exclure le hasard. Elle est nette de 1 à 5 jours.</li>
+      <li>Il prévoit une moyenne nationale : votre station peut évoluer autrement.</li>
+      <li>Seuls le gazole et le SP95-E10 sont prévus. Rien n'est prévu au-delà de 7 jours.</li>
+      <li>Les stations qui vendent moins de 500 m³ par an ne sont pas obligées de déclarer leurs prix : il peut en manquer.</li>
+    </ul>
+  </section>
+  <section id="sources">
+    <h2>Les sources</h2>
+    <ul>
+      <li>Prix par station : DGCCRF, <a href="https://data.economie.gouv.fr/explore/dataset/prix-des-carburants-en-france-flux-instantane-v2/">flux instantané</a>, Licence Ouverte.</li>
+      <li>Prix moyens quotidiens depuis 2007 : agrégés par Chiffrex, data.gouv.fr, Licence Ouverte.</li>
+      <li>Cotations : U.S. Energy Information Administration, converties en euros par nos soins. Taux de change : Banque centrale européenne.</li>
+      <li>Communes : geo.api.gouv.fr. Adresses : Géoplateforme. Fond de carte : IGN, Plan IGN.</li>
+    </ul>
+    <p>Aucune de ces sources ne cautionne ce projet. Le <a href="https://github.com/0x3CE/carbu-bench">code et la méthode</a> sont publics.</p>
+  </section>
+  <section>
+    <h2>Votre vie privée</h2>
+    <p>Pas de compte ni de traceur ajouté par nous. Vos favoris et réglages restent sur votre appareil. Votre position est arrondie à 1 km environ avant d'interroger le service des prix. Les fonds de carte viennent de l'IGN, qui voit donc la zone affichée.</p>
+  </section>
+</div>
+</main>
+<footer class="bas">
+  <div class="large">
+    <p><strong>Carbu-Bench</strong> est un projet personnel et expérimental : ses prévisions sont des indications, pas des garanties. Vérifiez toujours le prix à la pompe.</p>
+    <p>Prix par station : DGCCRF, flux instantané (Licence Ouverte). Prix moyens quotidiens : agrégés par Chiffrex (Licence Ouverte). <a href="comprendre.html#sources">Toutes les sources</a></p>
+  </div>
+</footer>
+
+<noscript><p class="large">Carbu-Bench a besoin de JavaScript pour afficher les prix.</p></noscript>
+</body>
+</html>

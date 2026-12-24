@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prévision du prix des carburants à 7 jours | Carbu-Bench</title>
+<meta name="description" content="Le prix du gazole et du SP95-E10 va-t-il baisser ou augmenter ? Prévision jour par jour sur 7 jours, avec les chances de chaque scénario.">
+<meta name="theme-color" content="#173C32">
+<link rel="canonical" href="https://0x3ce.github.io/carbu-bench/previsions.html">
+<meta property="og:title" content="Prévision du prix des carburants à 7 jours | Carbu-Bench">
+<meta property="og:description" content="Le prix du gazole et du SP95-E10 va-t-il baisser ou augmenter ? Prévision jour par jour sur 7 jours, avec les chances de chaque scénario.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://0x3ce.github.io/carbu-bench/previsions.html">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/composants.css">
+<link rel="stylesheet" href="css/pages.css">
+<script type="module" src="js/page-previsions.js"></script>
+</head>
+<body class="previsions">
+<a class="passer" href="#contenu">Aller au contenu</a>
+<header class="haut">
+  <div class="large">
+    <a class="logo" href="./"><img src="icone.svg" alt="" width="32" height="32">Carbu-Bench</a>
+    <nav class="menu" aria-label="Principal">
+      <a href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Accueil</a>
+      <a href="stations.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.3 7-11.6A7 7 0 0 0 5 9.4C5 14.7 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Stations</a>
+      <a href="previsions.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 3 7-8M15 6h5v5"/></svg>Prévisions</a>
+      <a href="comprendre.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.1"/></svg>Comprendre</a>
+    </nav>
+  </div>
+</header>
+<main id="contenu">
+<div class="large">
+  <section class="tendance ample" aria-labelledby="titre">
+    <div class="entete"><p>Prévision à 7 jours</p><div class="segments" role="group" aria-label="Carburant"><button type="button" id="c-gazole" aria-pressed="false">Gazole</button><button type="button" id="c-e10" aria-pressed="false">SP95-E10</button></div></div>
+    <div class="moities">
+      <div>
+        <h1 id="titre">Chargement de la prévision…</h1>
+        <p id="resume"></p>
+        <p class="conseil" id="conseil" hidden></p>
+        <p class="essai" id="essai" hidden>Prévision d'essai : la publication quotidienne démarre bientôt.</p>
+      </div>
+      <ul class="chances" id="chances" aria-label="Chances de chaque scénario"></ul>
+    </div>
+  </section>
+  <div id="details">
+    <dl class="reperes">
+      <div><dt>Prix actuel</dt><dd id="actuel">–</dd><dd class="note" id="actuel-date"></dd></div>
+      <div><dt>Prix prévu</dt><dd id="prevu">–</dd><dd class="note" id="prevu-date"></dd></div>
+      <div><dt>Fourchette probable</dt><dd id="fourchette">–</dd><dd class="note">8 fois sur 10 selon le modèle</dd></div>
+      <div><dt>Confiance</dt><dd class="texte" id="confiance">–</dd><dd class="note"><a href="comprendre.html#fiabilite">Comment la lire</a></dd></div>
+    </dl>
+    <section class="carte">
+      <div class="titre"><h2>Du prix observé au prix prévu</h2><div class="segments" role="group" aria-label="Historique affiché"><button type="button" id="p-30" aria-pressed="false">30 jours</button><button type="button" id="p-90" aria-pressed="false">3 mois</button><button type="button" id="p-365" aria-pressed="false">1 an</button></div></div>
+      <p id="evolution"></p>
+      <div class="graphe"><svg id="graphe" tabindex="0" role="img" aria-label="Prix observé, puis prévision à 7 jours, en euros par litre. Flèches gauche et droite pour lire les valeurs."></svg><div class="bulle" id="bulle" hidden></div></div>
+<ul class="legende"><li><i class="l observe"></i>Prix observé</li><li><i class="l prevu"></i>Prévision</li><li><i class="zone"></i>Fourchette probable</li></ul>
+      <p class="note">Nous ne prévoyons pas au-delà de 7 jours : aucune prévision plus longue n'a encore été testée.</p>
+    </section>
+    <section class="bloc">
+      <h2>Jour par jour</h2>
+      <ul class="jours" id="jours"></ul>
+      <ul class="legende"><li><i class="baisse"></i>Baisse d'au moins 1 centime</li><li><i class="stable"></i>Stable</li><li><i class="hausse"></i>Hausse d'au moins 1 centime</li></ul>
+      <details><summary>Voir le tableau complet</summary><div class="defile"><table id="tableau"></table></div></details>
+    </section>
+    <section class="carte calcul">
+      <div><h2>Attendre changerait-il votre note ?</h2><label for="plein">Votre plein : <b id="plein-l">50 litres</b></label><input type="range" id="plein" min="10" max="90" step="5" value="50"></div>
+      <div class="notes"><p><b id="plein-0">–</b>au prix actuel</p><p><b id="plein-7">–</b><span id="plein-date"></span></p><p class="note" id="plein-ecart"></p></div>
+    </section>
+  </div>
+</div>
+</main>
+<footer class="bas">
+  <div class="large">
+    <p><strong>Carbu-Bench</strong> est un projet personnel et expérimental : ses prévisions sont des indications, pas des garanties. Vérifiez toujours le prix à la pompe.</p>
+    <p>Prix par station : DGCCRF, flux instantané (Licence Ouverte). Prix moyens quotidiens : agrégés par Chiffrex (Licence Ouverte). <a href="comprendre.html#sources">Toutes les sources</a></p>
+  </div>
+</footer>
+
+<noscript><p class="large">Carbu-Bench a besoin de JavaScript pour afficher les prix.</p></noscript>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stations les moins chères près de chez vous | Carbu-Bench</title>
+<meta name="description" content="Comparez les prix du gazole, SP95, SP95-E10, SP98 et E85 autour de vous, sur une carte, avec l'économie réelle une fois le trajet déduit.">
+<meta name="theme-color" content="#173C32">
+<link rel="canonical" href="https://0x3ce.github.io/carbu-bench/stations.html">
+<meta property="og:title" content="Stations les moins chères près de chez vous | Carbu-Bench">
+<meta property="og:description" content="Comparez les prix du gazole, SP95, SP95-E10, SP98 et E85 autour de vous, sur une carte, avec l'économie réelle une fois le trajet déduit.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://0x3ce.github.io/carbu-bench/stations.html">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/composants.css">
+<link rel="stylesheet" href="css/pages.css">
+<script type="module" src="js/page-stations.js"></script>
+</head>
+<body class="stations">
+<a class="passer" href="#contenu">Aller au contenu</a>
+<header class="haut">
+  <div class="large">
+    <a class="logo" href="./"><img src="icone.svg" alt="" width="32" height="32">Carbu-Bench</a>
+    <nav class="menu" aria-label="Principal">
+      <a href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Accueil</a>
+      <a href="stations.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.3 7-11.6A7 7 0 0 0 5 9.4C5 14.7 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Stations</a>
+      <a href="previsions.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 3 7-8M15 6h5v5"/></svg>Prévisions</a>
+      <a href="comprendre.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.1"/></svg>Comprendre</a>
+    </nav>
+  </div>
+</header>
+<main id="contenu">
+<div class="large">
+  <h1 class="cache">Trouver une station pas chère</h1>
+  <div class="carte barre-recherche"><form class="recherche" id="recherche">
+  <div class="champ lieu">
+    <label for="ville">Où ?</label>
+    <div class="saisie">
+      <input id="ville" type="search" placeholder="Ville, adresse ou code postal" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="idees">
+      <button type="button" id="ici" aria-label="Chercher autour de moi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span>Autour de moi</span></button>
+      <ul id="idees" role="listbox" aria-label="Lieux proposés" hidden></ul>
+    </div>
+  </div>
+  <div class="champ"><label for="carburant">Carburant</label><select id="carburant"><option value="gazole">Gazole</option><option value="e10">SP95-E10</option><option value="sp95">SP95</option><option value="sp98">SP98</option><option value="e85">E85</option></select></div>
+  <div class="champ"><label for="rayon">Rayon</label><select id="rayon"><option value="5">5 km</option><option value="10" selected>10 km</option><option value="20">20 km</option><option value="30">30 km</option></select></div>
+  <button class="principal" id="chercher">Chercher</button>
+</form></div>
+  <div class="resultats" id="resultats" data-vue="liste">
+    <section class="panneau" aria-labelledby="titre">
+      <div class="entete-liste" role="status"><h2 id="titre">Trouver une station</h2><p class="note" id="sous-titre"></p></div>
+      <div class="outils" id="outils" hidden>
+        <div class="segments" role="group" aria-label="Trier par"><button type="button" id="tri-prix" aria-pressed="false">Moins chère</button><button type="button" id="tri-distance" aria-pressed="false">Plus proche</button><button type="button" id="tri-affaire" aria-pressed="false">Meilleure affaire</button></div>
+        <p class="note" id="aide-tri" hidden>Meilleure affaire : économie sur le plein par rapport à la moyenne locale, moins le coût du trajet.</p>
+        <div class="filtres"><label><input type="checkbox" id="f-24">Automate 24h/24</label><label><input type="checkbox" id="f-favoris">Mes favoris</label></div>
+        <details><summary>Réglages de l'économie</summary>
+          <div class="reglages"><label>Plein, en litres<input id="litres" type="number" min="5" max="200" step="5" inputmode="numeric"></label><label>Consommation, L/100 km<input id="conso" type="number" min="2" max="30" step="0.5" inputmode="decimal"></label></div>
+          <p class="note">Le trajet est un aller-retour estimé : la distance à vol d'oiseau, plus 30 %.</p>
+        </details>
+      </div>
+      <div class="etat" id="etat"></div>
+      <ol class="liste" id="liste"></ol>
+      <button type="button" class="secondaire" id="plus" hidden>Afficher plus de stations</button>
+    </section>
+    <div class="plan" id="carte" tabindex="0" role="group" aria-label="Carte des stations. Flèches pour se déplacer, plus et moins pour zoomer."><div class="fiche" id="fiche" hidden></div></div>
+    <div class="bascule"><div class="segments" role="group" aria-label="Affichage"><button type="button" id="vue-liste" aria-pressed="false">Liste</button><button type="button" id="vue-carte" aria-pressed="false">Carte</button></div></div>
+  </div>
+</div>
+</main>
+<footer class="bas">
+  <div class="large">
+    <p><strong>Carbu-Bench</strong> est un projet personnel et expérimental : ses prévisions sont des indications, pas des garanties. Vérifiez toujours le prix à la pompe.</p>
+    <p>Prix par station : DGCCRF, flux instantané (Licence Ouverte). Prix moyens quotidiens : agrégés par Chiffrex (Licence Ouverte). <a href="comprendre.html#sources">Toutes les sources</a></p>
+  </div>
+</footer>
+<dialog id="aller" aria-labelledby="aller-titre"></dialog>
+<noscript><p class="large">Carbu-Bench a besoin de JavaScript pour afficher les prix.</p></noscript>
+</body>
+</html>

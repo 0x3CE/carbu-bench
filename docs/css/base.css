@@ -1,0 +1,48 @@
+/* Couleurs, typographie et bases communes. Thème clair uniquement. */
+:root{color-scheme:light;
+--nuit:#173C32;--moyen:#25845D;--menthe:#A5E6C1;--fond:#F4F7F4;--blanc:#fff;
+--encre:#202A25;--gris:#66736B;--trait:#E5EBE6;--bord:#CBD5CE;
+--orange:#E5A54B;--orange-texte:#8A5410;--neutre:#B4C0B8;
+--rayon:14px;--ombre:0 1px 2px #173c320d,0 6px 20px #173c320d}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fond);color:var(--encre);font:400 16px/1.55 Inter,Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;letter-spacing:-.022em;line-height:1.15;margin:0 0 10px;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,56px);line-height:1.05;letter-spacing:-.035em}
+h2{font-size:clamp(22px,2.6vw,30px)}
+h3{font-size:18px}
+p{margin:0 0 12px}
+ul,ol,dl,dd{margin:0;padding:0}
+a{color:#1F7350;font-weight:600;text-underline-offset:3px}
+b,strong{font-weight:650}
+.large{width:100%;max-width:1240px;margin-inline:auto;padding-inline:max(16px,env(safe-area-inset-left))}
+@media(min-width:900px){.large{padding-inline:32px}}
+.note{color:var(--gris);font-size:14px}
+.cache{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.passer{position:absolute;left:-999px;top:8px;background:#fff;padding:12px;z-index:900}
+.passer:focus{left:8px}
+:focus-visible{outline:3px solid var(--moyen);outline-offset:2px}
+main{display:block;padding-bottom:64px}
+
+.haut{position:sticky;top:0;z-index:500;background:var(--blanc);border-bottom:1px solid var(--trait)}
+.haut .large{display:flex;align-items:center;justify-content:space-between;min-height:64px}
+.logo{display:flex;align-items:center;gap:10px;color:var(--nuit);font-weight:700;font-size:19px;letter-spacing:-.02em;text-decoration:none}
+.menu{display:flex;gap:4px}
+.menu a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;color:var(--encre);font-weight:500;text-decoration:none}
+.menu a:hover{background:var(--fond)}
+.menu a[aria-current]{background:#E4F3EA;color:var(--nuit);font-weight:650}
+.menu svg{display:none}
+.menu svg,.saisie svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bas{border-top:1px solid var(--trait);background:var(--blanc);padding:32px 0;color:var(--gris);font-size:14px}
+.bas p{max-width:80ch}
+
+/* Sur téléphone, le menu devient une barre en bas, à portée de pouce */
+@media(max-width:719px){
+.haut .large{min-height:54px}
+.menu{position:fixed;inset:auto 0 0;z-index:500;background:var(--blanc);border-top:1px solid var(--trait);padding:4px 4px calc(4px + env(safe-area-inset-bottom));gap:0}
+.menu a{flex:1;flex-direction:column;justify-content:center;gap:2px;min-height:54px;padding:0;font-size:12px}
+.menu a[aria-current]{background:none;color:var(--moyen)}
+.menu svg{display:block}
+.bas{padding-bottom:96px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

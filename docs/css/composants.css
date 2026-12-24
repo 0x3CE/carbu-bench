@@ -1,0 +1,101 @@
+/* Éléments réutilisés sur plusieurs pages */
+.carte{background:var(--blanc);border:1px solid var(--trait);border-radius:var(--rayon);padding:clamp(18px,2.4vw,28px);box-shadow:var(--ombre)}
+button,.bouton{font:inherit;font-weight:600;line-height:1.2;min-height:44px;border-radius:12px;cursor:pointer;color:inherit}
+.principal,.bouton{border:0;background:var(--moyen);color:#fff;padding:0 20px;transition:background .15s}
+.principal:hover,.bouton:hover{background:#1d6d4c}
+.bouton{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.bouton.clair{background:var(--menthe);color:var(--nuit)}
+.secondaire{border:1px solid var(--bord);background:var(--blanc);padding:0 20px}
+.lien{border:0;background:none;color:#1F7350;padding:0 8px}
+.fermer{position:absolute;top:6px;right:6px;width:44px;border:0;background:none;font-size:26px}
+.segments{display:inline-flex;background:#E9EFEA;border-radius:12px;padding:3px;max-width:100%}
+.segments button{border:0;background:none;min-height:40px;padding:0 14px;border-radius:10px;font-size:15px;white-space:nowrap}
+.segments button[aria-pressed=true]{background:var(--blanc);color:var(--nuit);box-shadow:0 1px 3px #173c3226}
+.titre{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;margin-bottom:14px}
+.titre h2{margin:0}
+
+.recherche{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+.champ label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.lieu,.recherche .principal{grid-column:1/-1}
+input:not([type=checkbox],[type=range]),select{width:100%;min-height:50px;border:1px solid var(--bord);border-radius:12px;background:var(--blanc);color:var(--encre);font:inherit;font-weight:500;padding:0 14px}
+.recherche .principal{min-height:54px}
+.saisie{position:relative;display:flex;gap:8px}
+#ici{display:flex;align-items:center;gap:8px;flex:none;border:1px solid var(--bord);background:var(--blanc);color:var(--moyen);padding:0 14px}
+#idees{position:absolute;z-index:300;top:calc(100% + 6px);left:0;right:0;padding:6px;list-style:none;background:var(--blanc);border:1px solid var(--bord);border-radius:14px;box-shadow:0 12px 32px #173c3226}
+#idees li{padding:10px 12px;border-radius:9px;cursor:pointer;line-height:1.3}
+#idees li[aria-selected=true],#idees li:hover{background:var(--fond)}
+#idees strong,#idees span{display:block}
+#idees span{font-size:14px;color:var(--gris)}
+@media(max-width:480px){#ici span{display:none}#ici{padding:0 15px}}
+
+/* Tendance : le bloc vert nuit */
+.tendance{background:var(--nuit);color:#fff;border-radius:20px;padding:clamp(20px,2.8vw,34px)}
+.tendance h1,.tendance h2{font-size:clamp(28px,3.6vw,42px);line-height:1.08;letter-spacing:-.03em}
+.tendance .entete{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:20px}
+.tendance .entete p{margin:0;font-weight:600;color:var(--menthe)}
+.tendance .segments{background:#ffffff1f}
+.tendance .segments button{color:#fff}
+.tendance .segments button[aria-pressed=true]{background:var(--menthe);color:var(--nuit);box-shadow:none}
+.tendance a{color:var(--menthe)}
+.tendance :focus-visible{outline-color:#fff}
+.tendance[aria-busy=true] h2{opacity:.6}
+.chances{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:20px 0}
+.chances li{background:#ffffff14;border-radius:14px;padding:14px clamp(10px,1.4vw,18px)}
+.chances li.un{background:var(--menthe);color:var(--nuit)}
+.chances i{font-style:normal;font-size:26px;line-height:1;display:block}
+.chances b{display:block;font-size:clamp(28px,3.6vw,42px);line-height:1.15;letter-spacing:-.03em;white-space:nowrap}
+.chances span{font-weight:600;font-size:15px}
+.conseil{font-weight:650;font-size:18px}
+.essai{font-size:14px;color:#ffffffcc}
+
+/* Graphique */
+.graphe{position:relative}
+.graphe svg{display:block;width:100%;height:clamp(260px,34vw,380px);touch-action:pan-y}
+.graphe text{fill:var(--gris);font-size:13px;font-family:inherit}
+.graphe .fort{fill:var(--moyen);font-weight:650}
+.bulle{position:absolute;top:30px;pointer-events:none;background:var(--nuit);color:#fff;border-radius:10px;padding:9px 12px;font-size:14px;line-height:1.4;white-space:nowrap}
+.bulle b,.bulle span{display:block}
+.bulle b{font-size:18px;font-variant-numeric:tabular-nums}
+.legende{list-style:none;display:flex;flex-wrap:wrap;gap:6px 20px;margin:12px 0;font-size:14px;color:var(--gris)}
+.legende i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:7px;vertical-align:-1px}
+.legende .l{width:20px;height:0;border-top:3px solid var(--encre);border-radius:0;vertical-align:4px}
+.legende .prevu{border-top:3px dotted var(--moyen)}
+.legende .zone{background:#25845d2e}
+i.baisse,.barre .baisse{background:var(--moyen)}i.stable,.barre .stable{background:var(--neutre)}i.hausse,.barre .hausse{background:var(--orange)}
+.barre{display:flex;gap:2px;height:8px}
+.barre div{border-radius:4px;min-width:3px}
+
+/* Station */
+.station{position:relative;list-style:none;background:var(--blanc);border:1px solid var(--trait);border-radius:var(--rayon);padding:16px 18px}
+.station[aria-current=true]{border-color:var(--moyen);box-shadow:0 0 0 1px var(--moyen)}
+.station p,.fiche p{margin:2px 0;font-size:15px;color:var(--gris)}
+.tarif{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding-right:44px;margin-bottom:4px}
+.tarif b{font-size:32px;font-weight:700;line-height:1.1;letter-spacing:-.03em;color:var(--nuit)}
+.tarif span{color:var(--gris);font-size:14px}
+.tarif em{font-style:normal;font-size:13px;font-weight:600;background:#E9EFEA;border-radius:7px;padding:3px 8px}
+.station .gain,.fiche .gain{display:inline-block;background:#E1F5E9;color:#175c40;font-weight:600;font-size:14px;border-radius:8px;padding:5px 10px;margin:6px 0}
+.station .faible,.fiche .faible{background:#FBF0DD;color:var(--orange-texte)}
+.station .vieux,.fiche .vieux{color:var(--orange-texte);font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.etoile{position:absolute;top:10px;right:10px;width:44px;border:0;background:none;font-size:24px;color:var(--moyen)}
+.squelette>*{display:block;height:18px;border-radius:8px;background:#E9EFEA;margin:10px 0;animation:pouls 1.2s ease-in-out infinite alternate}
+.squelette b{width:40%;height:32px}.squelette span:last-child{width:65%}
+@keyframes pouls{to{opacity:.45}}
+
+/* Fenêtre « Y aller » */
+dialog{position:fixed;border:0;border-radius:20px;padding:24px;width:min(400px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;color:var(--encre)}
+dialog::backdrop{background:#173c32b3}
+dialog h2{padding-right:44px}
+.qr{width:min(240px,100%);margin:14px auto;border:1px solid var(--trait);border-radius:14px;background:#fff}
+.qr svg{display:block;width:100%}
+.liens{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+@media(pointer:coarse) and (max-width:719px){.scan{display:none}.liens{display:grid}.liens a{min-height:54px;font-size:17px}}
+
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--trait);white-space:nowrap}
+th{color:var(--gris);font-size:14px;font-weight:600}
+th:first-child,td:first-child{text-align:left}
+.defile{overflow-x:auto}
+summary{cursor:pointer;min-height:44px;line-height:44px;font-weight:600;color:#1F7350}
+input[type=range]{width:100%;height:44px;accent-color:var(--moyen)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--moyen);margin:0}

@@ -2,600 +2,119 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prix des carburants : la prévision à 7 jours</title>
-<meta name="description" content="Faut-il faire le plein maintenant ou attendre ? Prévision gratuite du prix du gazole et du SP95-E10 en France, jour par jour sur 7 jours, avec les chances de baisse et de hausse.">
-<style>
-:root{color-scheme:light dark;
---page:light-dark(#f9f9f9,#0b0b0b);--carte:light-dark(#fff,#191919);--encre:light-dark(#191919,#efefef);--gris:light-dark(#666,#9c9c9c);
---trait:light-dark(#e7e7e7,#303030);--axe:light-dark(#c2c2c2,#474747);
---nous:light-dark(#257de0,#338ced);
---baisse:light-dark(#257de0,#2370cd);--stable:light-dark(#d0d0d0,#5a5a5a);--hausse:#dc3c3d}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-body{margin:0;background:var(--page);color:var(--encre);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-.bande{padding:clamp(32px,5vw,64px) max(5vw,16px)}
-.bande>*{max-width:1080px;margin-inline:auto}
-section:nth-of-type(odd){background:var(--carte)}
-h1{font-size:clamp(38px,7vw,68px);line-height:1;margin:0 0 16px;letter-spacing:-.03em;text-wrap:balance}
-h2{font-size:clamp(24px,3.4vw,34px);line-height:1.1;margin:0 auto 8px;letter-spacing:-.02em}
-p{margin:0 0 12px;max-width:62ch}
-.bande>p{margin-inline:auto;max-width:1080px}
-.note{color:var(--gris);font-size:15px}
-a{color:inherit}
-button{font:600 16px system-ui,sans-serif;min-height:44px;cursor:pointer}
-:focus-visible{outline:3px solid var(--nous);outline-offset:2px}
-
-#tete{background:#ffd21f;color:#191919;padding-bottom:0;overflow:hidden}
-#tete[data-c=e10]{background:#7ed08a}
-.scene{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end}
-.dire{align-self:center;padding-bottom:clamp(32px,5vw,64px)}
-.dire p{font-size:clamp(18px,2.2vw,21px)}
-.marque{font-weight:700;margin-bottom:24px}
-.tendance{list-style:none;margin:24px 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.tendance li{background:#fff8;border-radius:16px;padding:14px clamp(10px,1.6vw,18px)}
-.tendance li.un{background:#191919;color:#fff}
-.tendance i{font-style:normal;display:block;font-size:clamp(30px,5vw,48px);line-height:1}
-.tendance b{display:block;font-size:clamp(28px,4.6vw,50px);line-height:1.1;letter-spacing:-.03em;white-space:nowrap}
-.tendance span{font-size:16px;font-weight:600}
-.dire .conseil{font-weight:700}
-#avis{background:#191919;color:#fff;border-radius:8px;padding:10px 14px;font-size:15px;display:inline-block}
-.totem{display:flex;flex-direction:column;align-items:center;width:100%;max-width:380px;justify-self:end}
-.panneau{width:100%;background:#191919;color:#fff;border-radius:18px;padding:16px;box-shadow:10px 10px 0 #0002}
-.panneau>span{display:block;font-size:14px;color:#c9c9c9;margin:0 4px 10px}
-.panneau button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;width:100%;padding:12px 14px;margin-top:8px;border:3px solid transparent;border-radius:12px;background:#2b2b2b;color:#fff;text-align:left}
-.panneau button[aria-pressed=true]{border-color:#fff;background:#000}
-.panneau button:focus-visible{outline-color:#fff}
-.panneau b{font-size:clamp(30px,4.4vw,44px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.01em}
-.panneau i{font-style:normal;display:inline-block;padding:3px 9px;border-radius:6px;color:#191919;background:#ffd21f;font-size:15px}
-#b-e10 i{background:#7ed08a}
-.panneau small{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:16px;border-top:1px solid #555;padding-top:9px}
-.pied{width:64px;height:clamp(28px,6vw,72px);background:linear-gradient(90deg,#3a3a3a 60%,#191919 60%)}
-
-.jours{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-top:24px;padding:0;list-style:none}
-.jours li{background:var(--page);border-radius:14px;padding:14px 12px;display:flex;flex-direction:column;gap:4px}
-.jours span{font-size:14px;color:var(--gris)}
-.jours strong{font-size:16px}
-.jours b{font-size:22px;letter-spacing:-.01em}
-.fleche{font-size:34px;line-height:1.1}
-.mini{display:flex;gap:2px;height:8px;margin-top:6px}
-.mini div{border-radius:4px;min-width:3px}
-.legende{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;color:var(--gris);margin-top:16px;margin-bottom:12px}
-.legende i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.legende i.l{height:3px;width:18px;vertical-align:4px}
-
-.plein{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,72px);align-items:center}
-.plein label{display:block;font-weight:600;margin-top:16px}
-input[type=range]{width:100%;height:44px;accent-color:var(--nous)}
-.prix{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.prix div{background:var(--carte);border-radius:14px;padding:18px}
-.prix b{display:block;font-size:clamp(28px,5vw,46px);line-height:1.1;letter-spacing:-.02em}
-.prix span{font-size:15px;color:var(--gris)}
-.prix p{grid-column:1/-1;margin:0}
-
-.chercher{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;margin-bottom:12px}
-.chercher>:not(div),.chercher input{min-height:48px;border-radius:10px;border:1px solid var(--axe);background:var(--page);color:var(--encre);font:16px system-ui,sans-serif;padding:0 16px}
-.chercher button{font-weight:600}
-.chercher .plein-b{background:var(--encre);color:var(--carte);border-color:var(--encre)}
-.saisie{position:relative;flex:1 1 220px}
-.chercher input{width:100%}
-#idees{position:absolute;z-index:10;top:calc(100% + 6px);left:0;right:0;margin:0;padding:6px;list-style:none;background:var(--carte);border:1px solid var(--axe);border-radius:12px;box-shadow:0 8px 24px #0004}
-#idees li{padding:9px 12px;border-radius:8px;cursor:pointer;line-height:1.3}
-#idees li[aria-selected=true]{background:var(--trait)}
-#idees span{display:block;font-size:14px;color:var(--gris)}
-.lieu{display:grid;gap:12px 32px;margin-top:16px}
-@media(min-width:900px){.lieu:has(li){grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
-.carte{position:relative;isolation:isolate;overflow:hidden;height:min(560px,64vh);border-radius:14px;background:light-dark(#e6e9e4,#c9ccc7);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-#tuiles img{position:absolute;width:256px;height:256px;max-width:none;pointer-events:none}
-#pins button{position:absolute;transform:translate(-50%,-50%);border:0;padding:0;min-height:0;color:#fff}
-#pins .prixp{transform:translate(-50%,-100%);background:#191919;font-size:15px;padding:7px 11px;border-radius:9px;box-shadow:0 0 0 2px #fff,0 2px 6px #0006}
-#pins .prixp::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#191919}
-#pins .prixp.un{background:#ffd21f;color:#191919;font-size:18px}
-#pins .prixp.un::after{border-top-color:#ffd21f}
-#pins .prixp.vu{box-shadow:0 0 0 4px #257de0,0 2px 6px #0006}
-#pins .prixp.vieux{background:#666;color:#fff}
-#pins .prixp.vieux::after{border-top-color:#666}
-#pins .point{width:28px;height:28px;background:radial-gradient(circle,#191919 5px,#fff 5.5px 7px,transparent 7.5px)}
-#pins i{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#257de0;border:4px solid #fff;box-shadow:0 1px 5px #0008}
-.zoom{position:absolute;top:12px;right:12px;display:grid;gap:6px;z-index:200}
-.zoom button{width:44px;border:0;border-radius:10px;background:#fff;color:#191919;font-size:24px;box-shadow:0 1px 5px #0005}
-.credit{position:absolute;right:0;bottom:0;background:#fffc;color:#191919;font-size:13px;padding:2px 8px;border-radius:8px 0 0;z-index:150}
-.fiche{position:absolute;left:12px;right:12px;bottom:30px;max-width:420px;background:var(--carte);border-radius:12px;padding:14px 16px;box-shadow:0 4px 20px #0005;z-index:200;cursor:auto}
-.fiche b{font-size:28px;letter-spacing:-.01em}
-.fiche span,.stations span{display:block;font-size:15px;color:var(--gris)}
-.stations{list-style:none;padding:0;margin:0}
-.stations li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--trait)}
-.stations li>div{grid-column:1/-1}
-.stations .voir{border:0;background:none;color:inherit;padding:0;text-align:left;font-size:24px}
-.stations li:first-child .voir{font-size:32px}
-.y{border:0;border-radius:10px;background:#1b64be;color:#fff;padding:0 16px}
-@media(max-width:680px){.carte{height:52vh}}
-dialog{border:0;border-radius:18px;padding:24px;width:min(400px,calc(100vw - 32px));background:var(--carte);color:var(--encre)}
-dialog::backdrop{background:#000a}
-#a-fermer{float:right;width:44px;border:0;background:none;color:inherit;font-size:28px;line-height:1}
-#qr{background:#fff;border-radius:12px;margin:18px auto 12px;width:min(260px,100%)}
-#qr svg{height:auto;aspect-ratio:1}
-.liens{margin-top:0}
-.liens a{display:flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--axe);border-radius:99px;font-weight:600;text-decoration:none}
-.ici-meme{margin-bottom:8px}
-@media(pointer:coarse) and (max-width:680px){.scan,.ici-meme{display:none}.liens{display:grid;margin-top:16px}.liens a{justify-content:center;min-height:56px;font-size:18px}}
-.choix{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.choix button{border:1px solid var(--axe);border-radius:99px;background:none;color:var(--encre);padding:0 18px}
-.choix button[aria-pressed=true]{background:var(--encre);color:var(--carte)}
-.graphe{position:relative}
-svg{display:block;width:100%;height:320px;touch-action:pan-y}
-svg text{fill:var(--gris);font-size:13px}
-#bulle{position:absolute;pointer-events:none;background:var(--carte);border:1px solid var(--axe);border-radius:8px;padding:8px 10px;font-size:14px;line-height:1.4;box-shadow:0 2px 10px #0003;visibility:hidden;white-space:nowrap}
-#bulle i{display:inline-block;width:14px;height:2px;margin-right:6px;vertical-align:4px}
-table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
-th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--trait)}
-th{font-weight:600;color:var(--gris);font-size:14px}
-th:first-child,td:first-child{text-align:left}
-.defile{overflow-x:auto}
-summary{cursor:pointer;min-height:44px;line-height:44px;color:var(--gris)}
-@media(max-width:820px){
-.jours{grid-template-columns:minmax(0,1fr);gap:8px}
-.jours li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;column-gap:10px;align-items:center;padding:10px 14px}
-.jours .fleche{grid-row:1/3}.jours .jour{grid-column:2;grid-row:1}.jours .mot{grid-column:2;grid-row:2}
-.jours b{grid-column:3;grid-row:1;text-align:right}.jours .ecart{grid-column:3;grid-row:2;text-align:right}
-.mini{grid-column:1/-1;margin-top:4px}
-.plein{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:680px){.scene{grid-template-columns:minmax(0,1fr);gap:0}.dire{padding-bottom:24px}.totem{justify-self:center}.pied{height:24px}th,td{padding:7px 3px;font-size:14px}}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carbu-Bench : payez votre carburant au meilleur prix</title>
+<meta name="description" content="Trouvez les stations les moins chères près de chez vous et la prévision du prix du gazole et du SP95-E10 à 7 jours : faut-il faire le plein maintenant ou attendre ?">
+<meta name="theme-color" content="#173C32">
+<link rel="canonical" href="https://0x3ce.github.io/carbu-bench/">
+<meta property="og:title" content="Carbu-Bench : payez votre carburant au meilleur prix">
+<meta property="og:description" content="Trouvez les stations les moins chères près de chez vous et la prévision du prix du gazole et du SP95-E10 à 7 jours : faut-il faire le plein maintenant ou attendre ?">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://0x3ce.github.io/carbu-bench/">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/composants.css">
+<link rel="stylesheet" href="css/pages.css">
+<script type="module" src="js/page-accueil.js"></script>
 </head>
-<body>
-<header class="bande" id="tete" data-c="gazole">
-  <div class="scene">
-    <div class="dire">
-      <p class="marque">Prévision du prix des carburants en France</p>
-      <h1 id="titre">Chargement…</h1>
-      <p id="resume"></p>
-      <ul class="tendance" id="tendance" aria-label="Chances de chaque scénario"></ul>
-      <p class="conseil" id="conseil" hidden></p>
-      <p><a href="#autour">Trouver une station pas chère</a></p>
-      <p id="avis" hidden></p>
-    </div>
-    <div class="totem">
-      <div class="panneau" role="group" aria-label="Choisir le carburant">
-        <span id="moyenne">Prix moyen</span>
-        <button id="b-gazole" aria-pressed="true"><span><i>Gazole</i></span><b id="x-gazole">–</b><small id="m-gazole"></small></button>
-        <button id="b-e10" aria-pressed="false"><span><i>SP95-E10</i></span><b id="x-e10">–</b><small id="m-e10"></small></button>
-      </div>
-      <div class="pied"></div>
-    </div>
+<body class="accueil">
+<a class="passer" href="#contenu">Aller au contenu</a>
+<header class="haut">
+  <div class="large">
+    <a class="logo" href="./"><img src="icone.svg" alt="" width="32" height="32">Carbu-Bench</a>
+    <nav class="menu" aria-label="Principal">
+      <a href="./" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Accueil</a>
+      <a href="stations.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.3 7-11.6A7 7 0 0 0 5 9.4C5 14.7 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Stations</a>
+      <a href="previsions.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 3 7-8M15 6h5v5"/></svg>Prévisions</a>
+      <a href="comprendre.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.1"/></svg>Comprendre</a>
+    </nav>
   </div>
 </header>
-
-<main>
-<section class="bande">
-  <h2>Les 7 prochains jours</h2>
-  <p class="note">Prix moyen prévu pour un litre. La barre montre les chances de chaque scénario.</p>
-  <ul class="jours" id="jours"></ul>
-  <div class="legende"><span><i style="background:var(--baisse)"></i>Baisse d'au moins 1 centime</span><span><i style="background:var(--stable)"></i>Stable</span><span><i style="background:var(--hausse)"></i>Hausse d'au moins 1 centime</span></div>
-</section>
-
-<section class="bande">
-  <h2>D'où vient le prix, où il va</h2>
-  <p id="evolution"></p>
-  <div class="choix" role="group" aria-label="Période"><button id="p-30">30 jours</button><button id="p-90">3 mois</button><button id="p-365">1 an</button></div>
-  <div class="legende"><span><i class="l" style="background:var(--encre)"></i>Prix observé</span><span><i class="l" style="background:var(--nous)"></i>Notre prévision</span></div>
-  <div class="graphe"><svg id="graphe" tabindex="0" role="img" aria-label="Prix observé puis prévision à 7 jours, en euros par litre. Flèches gauche et droite pour lire les valeurs."></svg><div id="bulle"></div></div>
-  <p class="note">Euros par litre. La zone claire est la fourchette où le modèle attend le prix 8 fois sur 10.</p>
-  <details><summary>Voir les prévisions en tableau</summary><div class="defile"><table id="t-prev"></table></div></details>
-</section>
-
-<section class="bande">
-  <div class="plein">
-    <div>
-      <h2>Et pour votre plein ?</h2>
-      <p>Attendre une semaine change-t-il vraiment la note ?</p>
-      <label for="litres">Vous mettez <span id="nb-litres">50</span> litres</label>
-      <input type="range" id="litres" min="10" max="90" step="5" value="50">
+<main id="contenu">
+<section class="heros">
+  <div class="large">
+    <div class="accroche">
+      <h1>Faites le plein au bon moment.</h1>
+      <p>Comparez les prix près de chez vous et anticipez leur évolution.</p>
     </div>
-    <div class="prix">
-      <div><b id="cout-0"></b><span>au prix actuel</span></div>
-      <div><b id="cout-7"></b><span id="cout-date"></span></div>
-      <p id="cout-ecart"></p>
+    <section class="tendance" id="tendance" aria-busy="true" aria-labelledby="t-titre">
+      <div class="entete"><p>Prévision à 7 jours</p><div class="segments" role="group" aria-label="Carburant de la prévision"><button type="button" id="t-gazole" aria-pressed="false">Gazole</button><button type="button" id="t-e10" aria-pressed="false">SP95-E10</button></div></div>
+      <h2 id="t-titre">Chargement de la prévision…</h2>
+      <p id="t-resume"></p>
+      <ul class="chances" id="t-chances" aria-label="Chances de chaque scénario"></ul>
+      <p class="passage" id="t-prix"><span>Aujourd'hui <b id="t-avant">–</b></span><span>Dans 7 jours <b id="t-apres">–</b></span></p>
+      <p class="conseil" id="t-conseil" hidden></p>
+      <p class="essai" id="t-essai" hidden>Prévision d'essai : la publication quotidienne démarre bientôt.</p>
+      <a href="previsions.html">Voir la prévision en détail</a>
+    </section>
+    <section class="carte trouver" aria-labelledby="trouver-titre">
+      <h2 id="trouver-titre">Trouver une station pas chère</h2>
+      <form class="recherche" id="recherche">
+  <div class="champ lieu">
+    <label for="ville">Où ?</label>
+    <div class="saisie">
+      <input id="ville" type="search" placeholder="Ville, adresse ou code postal" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="idees">
+      <button type="button" id="ici" aria-label="Chercher autour de moi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span>Autour de moi</span></button>
+      <ul id="idees" role="listbox" aria-label="Lieux proposés" hidden></ul>
+    </div>
+  </div>
+  <div class="champ"><label for="carburant">Carburant</label><select id="carburant"><option value="gazole">Gazole</option><option value="e10">SP95-E10</option><option value="sp95">SP95</option><option value="sp98">SP98</option><option value="e85">E85</option></select></div>
+  <div class="champ"><label for="rayon">Rayon</label><select id="rayon"><option value="5">5 km</option><option value="10" selected>10 km</option><option value="20">20 km</option><option value="30">30 km</option></select></div>
+  <button class="principal" id="chercher">Trouver les stations les moins chères</button>
+</form>
+      <p class="note">Laissez le lieu vide pour chercher autour de vous. Votre position est arrondie à 1 km environ avant d'interroger le service des prix.</p>
+    </section>
+  </div>
+</section>
+<section class="bande" id="pres" hidden>
+  <div class="large">
+    <div class="titre"><h2 id="pres-titre">Près de vous</h2><a id="pres-lien" href="stations.html">Voir toutes les stations</a></div>
+    <ul class="trois" id="pres-liste"></ul>
+  </div>
+</section>
+<section class="bande" id="prix">
+  <div class="large">
+    <h2>Les prix moyens en France</h2>
+    <div class="deux">
+    <article class="carte prixmoyen">
+      <h3>Gazole</h3>
+      <p class="grand"><b id="px-gazole">–</b> €/L</p>
+      <svg id="pm-gazole" class="mini" role="img" aria-label="Évolution sur 30 jours"></svg>
+      <p class="variations" id="pv-gazole"></p>
+      <p class="note" id="pj-gazole"></p>
+    </article>
+    <article class="carte prixmoyen">
+      <h3>SP95-E10</h3>
+      <p class="grand"><b id="px-e10">–</b> €/L</p>
+      <svg id="pm-e10" class="mini" role="img" aria-label="Évolution sur 30 jours"></svg>
+      <p class="variations" id="pv-e10"></p>
+      <p class="note" id="pj-e10"></p>
+    </article>
     </div>
   </div>
 </section>
-
-<section class="bande" id="autour">
-  <h2>Les moins chères autour de vous</h2>
-  <form class="chercher" id="chercher">
-    <button type="button" id="ici" class="plein-b">Autour de moi</button>
-    <div class="saisie"><input id="ville" type="search" placeholder="Ville ou code postal" aria-label="Ville ou code postal" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="idees"><ul id="idees" role="listbox" aria-label="Communes proposées" hidden></ul></div>
-    <select id="rayon" aria-label="Rayon"><option value="5">5 km</option><option value="10" selected>10 km</option><option value="20">20 km</option></select>
-    <button id="ok">Chercher</button>
-  </form>
-  <p class="note" id="st-etat" role="status">Votre position sert seulement à cette recherche et à afficher la carte de l'IGN. Elle est arrondie à 1 km environ avant d'être envoyée au service public des prix.</p>
-  <div class="lieu">
-    <div class="carte" id="carte" tabindex="0" role="group" aria-label="Carte des stations. Flèches pour se déplacer, plus et moins pour zoomer.">
-      <div id="tuiles" aria-hidden="true"></div><div id="pins"></div>
-      <div class="zoom"><button type="button" id="z-plus" aria-label="Zoomer">+</button><button type="button" id="z-moins" aria-label="Dézoomer">−</button></div>
-      <div class="fiche" id="fiche" hidden></div>
-      <a class="credit" href="https://cartes.gouv.fr" target="_blank" rel="noopener">© IGN, Plan IGN</a>
-    </div>
-    <ol class="stations" id="stations"></ol>
+<section class="bande" id="apercu">
+  <div class="large">
+    <div class="titre"><h2>Où vont les prix ?</h2><a id="apercu-lien" href="previsions.html">Voir toutes les prévisions</a></div>
+    <div class="carte"><div class="graphe"><svg id="graphe" tabindex="0" role="img" aria-label="Prix observé, puis prévision à 7 jours, en euros par litre. Flèches gauche et droite pour lire les valeurs."></svg><div class="bulle" id="bulle" hidden></div></div>
+<ul class="legende"><li><i class="l observe"></i>Prix observé</li><li><i class="l prevu"></i>Prévision</li><li><i class="zone"></i>Fourchette probable</li></ul></div>
   </div>
 </section>
-
-<section class="bande">
-  <h2>Peut-on nous croire ?</h2>
-  <p>Pas aveuglément. Voici ce que le modèle annonçait à 7 jours, entre 2015 et 2026, et ce qui est vraiment arrivé. Plus il est sûr de lui, plus il exagère.</p>
-  <div class="defile"><table id="t-fiab"></table></div>
-  <p class="note" id="suivi"></p>
+<section class="bande sombre">
+  <div class="large idees">
+    <h2>Des prix officiels, une prévision honnête.</h2>
+    <p>Les prix viennent des stations elles-mêmes, par le flux public de l'État. Chaque nuit, notre modèle estime leur évolution sur 7 jours, et nous montrons aussi quand il se trompe.</p>
+    <a class="bouton clair" href="comprendre.html">Comprendre comment ça marche</a>
+  </div>
 </section>
 </main>
-
-<footer class="bande note">
-  <p>Projet personnel et expérimental : une indication, pas une garantie. Le prix de votre station peut s'écarter de la moyenne nationale.</p>
-  <p>Sources : prix par station, DGCCRF, flux instantané (Licence Ouverte) ; communes, geo.api.gouv.fr ; fond de carte, Plan IGN ; prix moyens quotidiens, agrégés par Chiffrex (Licence Ouverte) ; cotations de l'U.S. Energy Information Administration, converties par nos soins ; taux de change de la Banque centrale européenne. Aucune de ces sources ne cautionne ce projet. <a href="https://github.com/0x3CE/carbu-bench">Code et méthode</a>.</p>
+<footer class="bas">
+  <div class="large">
+    <p><strong>Carbu-Bench</strong> est un projet personnel et expérimental : ses prévisions sont des indications, pas des garanties. Vérifiez toujours le prix à la pompe.</p>
+    <p>Prix par station : DGCCRF, flux instantané (Licence Ouverte). Prix moyens quotidiens : agrégés par Chiffrex (Licence Ouverte). <a href="comprendre.html#sources">Toutes les sources</a></p>
+  </div>
 </footer>
-
-<dialog id="aller" aria-labelledby="a-titre">
-  <button type="button" id="a-fermer" aria-label="Fermer">×</button>
-  <h2 id="a-titre">Y aller</h2>
-  <p id="a-adresse"></p>
-  <div class="scan"><div id="qr"></div>
-  <p class="note">Scannez avec l'appareil photo : vous choisirez Plans, Google Maps ou Waze sur le téléphone.</p></div>
-  <p class="ici-meme">Ou ouvrir sur cet appareil :</p>
-  <div class="choix liens"><a id="a-plans" target="_blank" rel="noopener noreferrer">Plans</a><a id="a-google" target="_blank" rel="noopener noreferrer">Google Maps</a><a id="a-waze" target="_blank" rel="noopener noreferrer">Waze</a></div>
-</dialog>
-
-<script>
-{
-const DIRECT='https://raw.githubusercontent.com/0x3CE/carbu-bench/main/docs/donnees.json';
-const $=id=>document.getElementById(id), CARB=['gazole','e10'], LE={gazole:'le gazole',e10:'le SP95-E10'}, PER=[30,90,365];
-let LIEU=null, essai=0;
-let D=null, C='gazole', N=90, G=null, actif=-1;
-const jour=s=>{const[a,m,j]=s.split('-').map(Number);return new Date(a,m-1,j)};
-const dit=(s,o)=>jour(s).toLocaleDateString('fr-FR',o);
-const court=s=>dit(s,{day:'numeric',month:'short'}), long=s=>dit(s,{weekday:'long',day:'numeric',month:'long'});
-const nb=(v,d=1)=>v.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
-const signe=(v,d=1)=>(Number(Math.abs(v).toFixed(d))===0?'':v<0?'−':'+')+nb(Math.abs(v),d);
-const el=(n,t,c)=>{const e=document.createElement(n);if(t!=null)e.textContent=t;if(c)e.className=c;return e};
-const issues=x=>[['baisse',x.p_baisse],['stable',x.p_stable],['hausse',x.p_hausse]];
-// arrondis dont la somme fait toujours 100
-const ronds=x=>{const v=issues(x).map(([n,p])=>({n,e:Math.floor(p*100),r:p*100%1}));let m=100-v.reduce((a,b)=>a+b.e,0);
-  [...v].sort((a,b)=>b.r-a.r).forEach(q=>{if(m-->0)q.e++});return Object.fromEntries(v.map(q=>[q.n,q.e+' %']))};
-const premier=x=>issues(x).reduce((a,b)=>b[1]>a[1]?b:a);
-// net : une chance sur deux ou plus ; penche : 10 points d'avance sur le sens opposé ; sinon flou
-const force=x=>{const[n,p]=premier(x);return p>=.5?'net':n!=='stable'&&Math.abs(x.p_baisse-x.p_hausse)>=.1?'penche':'flou'};
-const FLECHE={baisse:'↘',stable:'→',hausse:'↗',flou:'?'}, MOT={baisse:'Plutôt en baisse',stable:'Plutôt stable',hausse:'Plutôt en hausse',flou:'Incertain'};
-function tableau(t,tetes,lignes){
-  const h=el('tr');tetes.forEach(x=>{const c=el('th',x);c.setAttribute('scope','col');h.append(c)});
-  const b=el('tbody');lignes.forEach(l=>{const r=el('tr');l.forEach(x=>r.append(el('td',x)));b.append(r)});
-  const th=el('thead');th.append(h);t.replaceChildren(th,b);
-}
-const VERBE={baisse:'baisser',stable:'rester stable',hausse:'augmenter'};
-function conseil(f,vieux){
-  const[n,p]=premier(f),q=long(f.date),N=LE[C][0].toUpperCase()+LE[C].slice(1),r=ronds(f);
-  if(vieux)return['Prévision en retard','La mise à jour de la nuit manque : pas de tendance fiable aujourd\'hui.',''];
-  const prudence=p>=.6&&n!=='stable'?' À ce niveau, le modèle est souvent trop sûr de lui.':'';
-  if(force(f)==='net')return[`${N} devrait ${VERBE[n]} cette semaine`,`Notre prévision d'ici ${q}.${prudence}`,
-    {baisse:'Notre conseil : vous pouvez attendre pour faire le plein.',stable:'Notre conseil : rien ne presse.',hausse:'Notre conseil : faites le plein sans tarder.'}[n]];
-  if(force(f)==='penche')return[`${N} pourrait ${VERBE[n]} cette semaine`,
-    `Notre prévision d'ici ${q}. La ${n} est le scénario le plus probable, mais elle a moins d'une chance sur deux.`,'Notre conseil : rien ne presse, la tendance est fragile.'];
-  return[`${N.slice(3)[0].toUpperCase()+N.slice(4)} : pas de tendance claire cette semaine`,`Notre prévision d'ici ${q} : le prix peut baisser comme monter.`,'Notre conseil : rien ne presse.'];
-}
-function rendre(){
-  const c=D.carburants[C],p=c.previsions,f=p.at(-1),base=c.historique.at(-1)[1];
-  const age=Math.round((new Date().setHours(0,0,0,0)-jour(D.date_prevision))/864e5),vieux=age>1;
-  $('tete').dataset.c=C;
-  const[t,r,k]=conseil(f,vieux);$('titre').textContent=t;$('resume').textContent=r;$('conseil').textContent=k;$('conseil').hidden=!k;
-  const tete=premier(f)[0],parts=ronds(f);$('tendance').hidden=vieux;
-  $('tendance').replaceChildren(...issues(f).map(([n])=>{const li=el('li',null,n===tete?'un':''),i=el('i',FLECHE[n]);i.setAttribute('aria-hidden','true');
-    li.append(i,el('b',parts[n]),el('span',{baisse:'Baisse',stable:'Stable',hausse:'Hausse'}[n]));return li}));
-  const a=[];
-  if(!D.officielle)a.push(`Essai du ${court(D.date_prevision)} : la publication officielle démarre bientôt.`);
-  if(vieux)a.push(`Dernière prévision : ${long(D.date_prevision)}.`);
-  $('avis').hidden=!a.length;$('avis').textContent=a.join(' ');
-  $('moyenne').textContent=`Prix moyen du ${dit(c.historique.at(-1)[0],{day:'numeric',month:'long'})}`;
-  for(const k of CARB){
-    const h=D.carburants[k].historique,v=h.at(-1)[1],w=D.carburants[k].previsions.at(-1),e=Number(w.variation_c.toFixed(1));
-    $('b-'+k).setAttribute('aria-pressed',k===C);$('x-'+k).textContent=nb(v,3);
-$('m-'+k).replaceChildren(el('span','Prévu dans 7 jours'),el('span',`${nb(v+w.variation_c/100,3)} ${e<0?'↘':e>0?'↗':'→'}`));
-  }
-  $('jours').replaceChildren(...p.map(x=>{
-    const[n]=premier(x),fo=force(x),k=fo==='flou'?'flou':n,li=el('li'),m=el('div',null,'mini');
-    issues(x).forEach(([i,v])=>{const d=el('div');d.style.cssText=`flex:${v} 1 0;background:var(--${i})`;m.append(d)});
-    m.setAttribute('role','img');m.setAttribute('aria-label',Object.entries(ronds(x)).map(([i,v])=>`${i} ${v}`).join(', '));
-    m.title=Object.entries(ronds(x)).map(([i,v])=>`${i} ${v}`).join(' · ');
-    const fl=el('span',FLECHE[k],'fleche');fl.setAttribute('aria-hidden','true');
-    li.append(el('strong',dit(x.date,{weekday:'short',day:'numeric'}),'jour'),fl,el('b',nb(base+x.variation_c/100,3)+' €'),
-      el('span',signe(x.variation_c)+' c','ecart'),el('span',k==='flou'?MOT[k]:`${fo==='penche'?'Peut-être en '+n:MOT[k]} (${ronds(x)[n]})`,'mot'),m);return li}));
-  plein();
-  const h=c.historique;$('evolution').textContent=h.length>30?`En 30 jours, ${LE[C]} a varié de ${signe((base-h.at(-31)[1])*100)} c par litre.`:'';
-  tableau($('t-prev'),['Date','Prévision','8 fois sur 10','Baisse','Stable','Hausse'],p.map(x=>[court(x.date),signe(x.variation_c)+' c',
-    `${signe(x.bas_c)} à ${signe(x.haut_c)}`,...Object.values(ronds(x))]));
-  const u=D.suivi[C];
-  $('suivi').textContent=u.jours?`Depuis le lancement, ${u.jours} prévision${u.jours>1?'s':''} à 7 jours vérifiée${u.jours>1?'s':''} pour ${LE[C]} : ${nb(u.erreur,1)} c d'erreur moyenne par litre.`
-    :'Depuis le lancement, aucune prévision à 7 jours n\'est encore arrivée à échéance. Les résultats s\'afficheront ici.';
-  tableau($('t-fiab'),['Chances annoncées','Baisse arrivée','Hausse arrivée'],
-    D.fiabilite.filter(x=>x.issue==='baisse').map((x,i)=>{const h=D.fiabilite.filter(y=>y.issue==='hausse')[i];
-      return['environ '+Math.round((x.annonce+h.annonce)/2)+' %',x.observe+' %',h.observe+' %']}));
-  actif=-1;dessiner();
-}
-function plein(){
-  const c=D.carburants[C],f=c.previsions.at(-1),l=Number($('litres').value),base=c.historique.at(-1)[1],e=l*f.variation_c/100;
-  $('nb-litres').textContent=l;
-  $('cout-0').textContent=nb(l*base,2)+' €';$('cout-7').textContent=nb(l*base+e,2)+' €';
-  $('cout-date').textContent=`prévu ${long(f.date)}`;
-  $('cout-ecart').textContent=`Écart prévu : ${signe(e,2)} €. Il peut aller de ${signe(l*f.bas_c/100,2)} € à ${signe(l*f.haut_c/100,2)} €, 8 fois sur 10 selon le modèle.`;
-}
-const API='https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/records';
-const json=u=>fetch(u,{signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
-const km=(a,b)=>{const r=Math.PI/180,x=(b.lon-a.lon)*r*Math.cos((a.lat+b.lat)/2*r),y=(b.lat-a.lat)*r;return 6371*Math.hypot(x,y)};
-const etat=t=>{$('st-etat').textContent=t};
-async function stations(){
-  if(!LIEU)return;
-  const n=++essai,c=C,R=Number($('rayon').value),{lon,lat,nom}=LIEU;
-  etat(`Recherche ${nom}…`);$('stations').replaceChildren();
-  // position arrondie à 0,01° : on demande un peu plus large, puis on mesure ici
-  const lire1=(k,filtre='')=>json(API+'?'+new URLSearchParams({limit:'100',order_by:k+'_prix',select:`id,adresse,ville,cp,geom,${k}_prix,${k}_maj,${k}_rupture_type`,
-    where:`within_distance(geom,geom'POINT(${lon.toFixed(2)} ${lat.toFixed(2)})',${R+1}km) and ${k}_prix is not null${filtre}`}))
-    .then(d=>d.results.filter(s=>s.geom&&!s[k+'_rupture_type']&&s[k+'_maj']).map(s=>({...s,p:s[k+'_prix'],m:s[k+'_maj'],k:km(LIEU,s.geom),sp95:k==='sp95'})));
-  let d;
-  // une voiture à l'E10 roule aussi au SP95 : on l'ajoute là où l'E10 manque
-  try{d=(await Promise.all([lire1(c),...(c==='e10'?[lire1('sp95',' and e10_prix is null')]:[])])).flat()}
-  catch{if(n===essai)etat('Le service public des prix ne répond pas. Réessayez dans un instant.');return}
-  if(n!==essai)return;
-  // plus de 7 jours : gardé mais signalé, après les autres ; plus de 30 jours : écarté. Dates de la station, lues sans conversion.
-  const auj=new Date();auj.setHours(0,0,0,0);
-  const tous=d.map(s=>({...s,age:Math.round((auj-jour(s.m.slice(0,10)))/864e5)})).map(s=>({...s,vieux:s.age>7}))
-    .filter(s=>s.k<=R&&s.age<=30).sort((a,b)=>a.vieux-b.vieux||a.p-b.p||a.k-b.k),l=tous.slice(0,8);
-  if(!l.length){epingler([],[]);const e=R/111;cadrer([{lon,lat:lat-e},{lon,lat:lat+e}]);etat(`Aucun prix récent pour ${LE[c]} à moins de ${R} km. Essayez un rayon plus large.`);return}
-  const moy=D?D.carburants[c].historique.at(-1)[1]:null,litres=Number($('litres').value),g=moy==null||l[0].vieux?0:(moy-l[0].p)*litres;
-  etat(`${LE[c][0].toUpperCase()+LE[c].slice(1)} ${nom}, à ${R} km maximum.`+(g>=.5?` La moins chère vous fait économiser ${nb(g,2)} € sur ${litres} litres par rapport à la moyenne nationale.`:''));
-  $('stations').replaceChildren(...l.map(s=>{
-    const li=el('li'),v=el('button',nb(s.p,3)+' €','voir'),i=el('div');
-    v.type='button';v.setAttribute('aria-label',`${nb(s.p,3)} €, voir sur la carte`);v.addEventListener('click',()=>choisir(s,true));
-    i.append(el('strong',rue(s)),el('span',detail(s)));
-    li.append(v,bouton(s),i);return li}));
-  epingler(tous,l);cadrer([LIEU,...l.map(s=>s.geom)]);
-}
-const rue=s=>s.adresse||'Adresse non précisée';
-const detail=s=>`${s.cp??''} ${s.ville??''} · ${nb(s.k,1)} km à vol d'oiseau · ${s.sp95?'SP95, pas d\'E10 ici · ':''}prix du ${court(s.m.slice(0,10))} ${s.vieux?`(${s.age} jours, à vérifier)`:'à '+s.m.slice(11,16)}`;
-function bouton(s){const b=el('button','Y aller','y');b.type='button';b.setAttribute('aria-label','Y aller : '+rue(s));b.addEventListener('click',()=>aller(s));return b}
-
-// --- Carte : fond Plan IGN (WMTS public), sans bibliothèque
-const TUILE=(z,x,y)=>`https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}`;
-const K={z:5,lon:2.6,lat:46.6,pins:[],vu:null,img:new Map(),cle:''},boite=$('carte');
-const monde=(p,z)=>{const n=256*2**z,q=p.lat*Math.PI/180;return[(p.lon+180)/360*n,(1-Math.log(Math.tan(q)+1/Math.cos(q))/Math.PI)/2*n]};
-const terre=(x,y,z)=>{const n=256*2**z;return{lon:x/n*360-180,lat:Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI}};
-function cadrer(pts){
-  const L=boite.clientWidth,H=boite.clientHeight;let z=15,b;
-  for(;z>5;z--){const w=pts.map(p=>monde(p,z)),x=w.map(p=>p[0]),y=w.map(p=>p[1]);b=[Math.min(...x),Math.max(...x),Math.min(...y),Math.max(...y)];if(b[1]-b[0]<L-110&&b[3]-b[2]<H-120)break}
-  if(z===5)b=[...Array(2).fill(monde(pts[0],5)[0]),...Array(2).fill(monde(pts[0],5)[1])];
-  Object.assign(K,{z},terre((b[0]+b[1])/2,(b[2]+b[3])/2-15,z));carte();
-}
-function carte(){
-  const L=boite.clientWidth,H=boite.clientHeight;if(!L||!H)return;
-  const[cx,cy]=monde(K,K.z),x0=cx-L/2,y0=cy-H/2,n=2**K.z,voulu=[];
-  for(let y=Math.max(0,Math.floor(y0/256));y<=Math.min(n-1,Math.floor((y0+H)/256));y++)
-    for(let x=Math.floor(x0/256);x<=Math.floor((x0+L)/256);x++)voulu.push([x,y]);
-  const cle=K.z+':'+voulu.join(';');
-  if(cle!==K.cle){
-    const img=new Map();
-    for(const[x,y]of voulu){const k=K.z+'/'+x+'/'+y;let i=K.img.get(k);
-      if(!i){i=el('img');i.alt='';i.draggable=false;i.onerror=()=>{i.style.visibility='hidden'};i.src=TUILE(K.z,((x%n)+n)%n,y)}
-      img.set(k,i)}
-    K.img=img;K.cle=cle;$('tuiles').replaceChildren(...img.values());
-  }
-  voulu.forEach(([x,y])=>{const i=K.img.get(K.z+'/'+x+'/'+y);i.style.left=Math.round(x*256-x0)+'px';i.style.top=Math.round(y*256-y0)+'px'});
-  // étiquettes par prix croissant ; celle qui en chevaucherait une autre devient un point
-  const pris=[];
-  for(const p of [...K.pins].sort((a,b)=>(b.s===K.vu)-(a.s===K.vu))){
-    const[mx,my]=monde(p.geom,K.z),x=mx-x0,y=my-y0;p.e.style.left=x+'px';p.e.style.top=y+'px';p.e.hidden=x<-40||y<-10||x>L+40||y>H+50;
-    if(!p.s)continue;
-    const libre=(p.haut||p.s===K.vu)&&pris.every(([a,b])=>Math.abs(a-x)>76||Math.abs(b-y)>42);
-    if(libre)pris.push([x,y]);
-    p.e.className=libre?'prixp'+(p.rang?'':' un')+(p.s===K.vu?' vu':'')+(p.s.vieux?' vieux':''):'point';p.e.textContent=libre?nb(p.s.p,3):'';
-    p.e.style.zIndex=libre?(p.s===K.vu?100:50-Math.min(40,p.rang)):1;
-  }
-}
-function epingler(tous,l){
-  K.vu=null;$('fiche').hidden=true;
-  K.pins=tous.map((s,rang)=>{const e=el('button');e.type='button';e.setAttribute('aria-label',`${nb(s.p,3)} €, ${rue(s)}`);e.addEventListener('click',()=>choisir(s));return{s,rang,haut:rang<l.length,geom:s.geom,e}});
-  if(LIEU?.moi)K.pins.push({geom:LIEU,e:el('i')});
-  $('pins').replaceChildren(...K.pins.map(p=>p.e));
-}
-function choisir(s,centre){
-  K.vu=s;const f=$('fiche'),x=el('button','×','fermer');x.type='button';x.setAttribute('aria-label','Fermer la fiche');
-  x.style.cssText='position:absolute;top:4px;right:4px;width:44px;border:0;background:none;color:inherit;font-size:24px';
-  x.addEventListener('click',()=>{K.vu=null;f.hidden=true;carte()});
-  f.replaceChildren(el('b',nb(s.p,3)+' €'),el('strong',rue(s)),el('span',detail(s)),bouton(s),x);f.children[1].style.display='block';f.hidden=false;
-  if(centre){Object.assign(K,{z:Math.max(K.z,14),lon:s.geom.lon,lat:s.geom.lat});boite.scrollIntoView({block:'nearest'})}
-  carte();
-}
-function zoomer(d,x=boite.clientWidth/2,y=boite.clientHeight/2){
-  const z=Math.max(5,Math.min(18,K.z+d));if(z===K.z)return;
-  const f=2**(z-K.z),[cx,cy]=monde(K,K.z),dx=x-boite.clientWidth/2,dy=y-boite.clientHeight/2;
-  Object.assign(K,{z},terre((cx+dx)*f-dx,(cy+dy)*f-dy,z));carte();
-}
-function glisser(dx,dy){const[x,y]=monde(K,K.z);Object.assign(K,terre(x-dx,y-dy,K.z));carte()}
-{
-  const doigts=new Map();let trajet=0,ecart=0;
-  const ici=e=>{const r=boite.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-  const mesure=()=>{const[a,b]=[...doigts.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
-  boite.addEventListener('pointerdown',e=>{if(e.button)return;doigts.set(e.pointerId,ici(e));if(doigts.size===1)trajet=0;if(doigts.size===2)ecart=mesure()});
-  boite.addEventListener('pointermove',e=>{
-    const a=doigts.get(e.pointerId);if(!a)return;const b=ici(e);doigts.set(e.pointerId,b);
-    trajet+=Math.hypot(b[0]-a[0],b[1]-a[1]);if(trajet<5)return;
-    if(!boite.hasPointerCapture(e.pointerId))boite.setPointerCapture(e.pointerId);
-    glisser((b[0]-a[0])/doigts.size,(b[1]-a[1])/doigts.size);
-    if(doigts.size===2){const m=mesure(),[p,q]=[...doigts.values()],c=[(p[0]+q[0])/2,(p[1]+q[1])/2];
-      if(m>ecart*1.5){zoomer(1,...c);ecart=m}else if(m<ecart/1.5){zoomer(-1,...c);ecart=m}}
-  });
-  for(const n of['pointerup','pointercancel'])addEventListener(n,e=>doigts.delete(e.pointerId));
-  boite.addEventListener('dblclick',e=>{if(!e.target.closest('button,a,.fiche'))zoomer(1,...ici(e))});
-  let cumul=0;
-  boite.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();cumul-=e.deltaY;if(Math.abs(cumul)>40){zoomer(Math.sign(cumul),...ici(e));cumul=0}},{passive:false});
-  boite.addEventListener('keydown',e=>{if(e.target!==boite)return;
-    const d={ArrowLeft:[80,0],ArrowRight:[-80,0],ArrowUp:[0,80],ArrowDown:[0,-80]}[e.key],z={'+':1,'=':1,'-':-1}[e.key];
-    if(d){e.preventDefault();glisser(...d)}else if(z)zoomer(z)});
-  $('z-plus').addEventListener('click',()=>zoomer(1));$('z-moins').addEventListener('click',()=>zoomer(-1));
-  const rc=new ResizeObserver(carte);rc.observe(boite);
-}
-
-// --- « Y aller » : liens directs, et QR code vers y.html où l'appli se choisit sur le téléphone
-const APPLIS={plans:g=>`https://maps.apple.com/?daddr=${g}`,google:g=>`https://www.google.com/maps/dir/?api=1&destination=${g}`,waze:g=>`https://waze.com/ul?ll=${g}&navigate=yes`};
-$('a-plans').hidden=/Android|Windows|Linux/i.test(navigator.userAgent);
-function aller(but){
-  const g=`${Number(but.geom.lat)},${Number(but.geom.lon)}`,m=qr(new URL('y.html#'+g,location.href).href),n=m.length;
-  $('a-adresse').textContent=`${rue(but)}, ${but.cp??''} ${but.ville??''}`;
-  for(const a in APPLIS)$('a-'+a).href=APPLIS[a](g);
-  const v=s('svg',{viewBox:`-4 -4 ${n+8} ${n+8}`,role:'img','aria-label':"QR code de l'itinéraire",'shape-rendering':'crispEdges'});
-  v.append(s('path',{d:m.flatMap((l,y)=>l.flatMap((c,x)=>c?[`M${x} ${y}h1v1h-1z`]:[])).join(''),fill:'#000'}));$('qr').replaceChildren(v);
-  $('aller').showModal();
-}
-$('a-fermer').addEventListener('click',()=>$('aller').close());
-$('aller').addEventListener('click',e=>{if(e.target===$('aller'))$('aller').close()});
-/*QR*/
-// QR code en octets, correction L, versions 1 à 5 (106 octets au plus) : un seul bloc suffit.
-function qr(texte){
-  const o=[...new TextEncoder().encode(texte)],v=[17,32,53,78,106].findIndex(c=>o.length<=c);
-  if(v<0)throw Error('texte trop long');
-  const nd=[19,34,55,80,108][v],ne=[7,10,15,20,26][v],T=21+4*v,bits=[];
-  const met=(x,n)=>{while(n--)bits.push(x>>n&1)};
-  met(4,4);met(o.length,8);o.forEach(x=>met(x,8));met(0,Math.min(4,nd*8-bits.length));while(bits.length%8)bits.push(0);
-  for(let k=0;bits.length<nd*8;k++)met(k%2?17:236,8);
-  const D=[];for(let i=0;i<nd;i++)D.push(parseInt(bits.slice(i*8,i*8+8).join(''),2));
-  // Reed-Solomon sur GF(256)
-  const E=[],G=[];for(let i=0,x=1;i<255;i++){E[i]=x;G[x]=i;x<<=1;if(x>255)x^=285}
-  const mul=(a,b)=>a&&b?E[(G[a]+G[b])%255]:0;
-  let g=[1];for(let i=0;i<ne;i++){const h=[...g,0];g.forEach((c,k)=>{h[k+1]^=mul(c,E[i])});g=h}
-  const r=[...D,...Array(ne).fill(0)];for(let i=0;i<nd;i++){const c=r[i];if(c)g.forEach((q,k)=>{r[i+k]^=mul(q,c)})}
-  r.slice(nd).forEach(x=>met(x,8));
-  // motifs fixes
-  const m=Array.from({length:T},()=>Array(T).fill(0)),fixe=m.map(l=>l.map(()=>false));
-  const pose=(x,y,c)=>{if(x>=0&&y>=0&&x<T&&y<T){m[y][x]=+!!c;fixe[y][x]=true}};
-  for(let i=0;i<T;i++){pose(6,i,i%2===0);pose(i,6,i%2===0)}
-  for(const[a,b]of[[3,3],[T-4,3],[3,T-4]])for(let y=-4;y<5;y++)for(let x=-4;x<5;x++){const d=Math.max(Math.abs(x),Math.abs(y));pose(a+x,b+y,d!==2&&d!==4)}
-  if(v)for(let y=-2;y<3;y++)for(let x=-2;x<3;x++)pose(T-7+x,T-7+y,Math.max(Math.abs(x),Math.abs(y))!==1);
-  const format=k=>{
-    const d=8|k;let q=d;for(let i=0;i<10;i++)q=q<<1^(q>>9)*1335;
-    const f=(d<<10|q)^21522,b=i=>f>>i&1;
-    for(let i=0;i<6;i++)pose(8,i,b(i));pose(8,7,b(6));pose(8,8,b(7));pose(7,8,b(8));for(let i=9;i<15;i++)pose(14-i,8,b(i));
-    for(let i=0;i<8;i++)pose(T-1-i,8,b(i));for(let i=8;i<15;i++)pose(8,T-15+i,b(i));pose(8,T-8,1);
-  };
-  format(0);
-  let i=0;for(let d=T-1;d>0;d-=2){if(d===6)d=5;for(let k=0;k<T;k++)for(let j=0;j<2;j++){const x=d-j,y=(d+1&2)===0?T-1-k:k;if(!fixe[y][x])m[y][x]=bits[i++]??0}}
-  const MASQUES=[(x,y)=>(x+y)%2,(x,y)=>y%2,x=>x%3,(x,y)=>(x+y)%3,(x,y)=>((x/3|0)+(y/2|0))%2,(x,y)=>x*y%2+x*y%3,(x,y)=>(x*y%2+x*y%3)%2,(x,y)=>((x+y)%2+x*y%3)%2];
-  const masque=k=>{for(let y=0;y<T;y++)for(let x=0;x<T;x++)if(!fixe[y][x]&&!MASQUES[k](x,y))m[y][x]^=1};
-  const note=()=>{
-    let n=0;const cols=m[0].map((_,x)=>m.map(l=>l[x]));
-    for(const l of[...m,...cols]){const t=l.join('');for(const s of t.match(/0{5,}|1{5,}/g)??[])n+=s.length-2;for(const s of['10111010000','00001011101'])for(let p=t.indexOf(s);p>=0;p=t.indexOf(s,p+1))n+=40}
-    for(let y=1;y<T;y++)for(let x=1;x<T;x++)if(m[y][x]===m[y-1][x]&&m[y][x]===m[y][x-1]&&m[y][x]===m[y-1][x-1])n+=3;
-    return n+Math.floor(Math.abs(m.flat().reduce((a,b)=>a+b,0)/T/T*100-50)/5)*10;
-  };
-  let mieux=0,min=Infinity;for(let k=0;k<8;k++){masque(k);format(k);const n=note();if(n<min){min=n;mieux=k}masque(k)}
-  masque(mieux);format(mieux);return m;
-}
-/*FIN QR*/
-$('ici').addEventListener('click',()=>{
-  if(!navigator.geolocation){etat('Votre navigateur ne donne pas la position. Tapez une ville.');return}
-  const n=++essai;etat('Recherche de votre position…');
-  navigator.geolocation.getCurrentPosition(p=>{if(n!==essai)return;LIEU={lon:p.coords.longitude,lat:p.coords.latitude,nom:'autour de vous',moi:true};stations()},
-    ()=>{if(n===essai)etat('Position indisponible ou refusée. Tapez une ville ou un code postal.')},{timeout:15000,maximumAge:300000});
-});
-const communes=(v,n)=>json('https://geo.api.gouv.fr/communes?'+new URLSearchParams({[/^\d{5}$/.test(v)?'codePostal':'nom']:v,fields:'nom,centre,codesPostaux,codeDepartement,departement',boost:'population',limit:n}))
-  .then(r=>r.filter(c=>c.centre));
-function allerA(c){
-  fermer();$('ville').value=c.nom;
-  const[lon,lat]=c.centre.coordinates;LIEU={lon,lat,nom:`autour de ${c.nom} (${c.codeDepartement})`};return stations();
-}
-// suggestions pendant la frappe
-let idees=[],rang=-1,frappe=0,attente;
-function fermer(){frappe++;clearTimeout(attente);idees=[];rang=-1;$('idees').hidden=true;$('ville').setAttribute('aria-expanded','false');$('ville').setAttribute('aria-activedescendant','')}
-function viser(k){
-  rang=k;$('idees').replaceChildren(...idees.map((c,i)=>{
-    const li=el('li',c.nom),cp=c.codesPostaux??[];li.id='idee-'+i;li.setAttribute('role','option');li.setAttribute('aria-selected',i===k);
-    li.append(el('span',[cp.length>1?`${cp[0]} et autres`:cp[0],c.departement?.nom].filter(Boolean).join(' · ')));
-    li.addEventListener('pointerdown',e=>e.preventDefault());li.addEventListener('click',()=>allerA(c));return li}));
-  $('ville').setAttribute('aria-activedescendant',k<0?'':'idee-'+k);
-}
-$('ville').addEventListener('input',()=>{
-  const v=$('ville').value.trim(),n=++frappe;clearTimeout(attente);
-  if(v.length<2||/^\d{1,4}$/.test(v)){fermer();return}
-  attente=setTimeout(async()=>{
-    try{const r=await communes(v,'6');if(n!==frappe)return;idees=r;viser(-1);$('idees').hidden=!r.length;$('ville').setAttribute('aria-expanded',r.length>0)}
-    catch{if(n===frappe)fermer()}
-  },180);
-});
-$('ville').addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&idees.length){e.preventDefault();fermer()}
-  if(!idees.length||!['ArrowDown','ArrowUp'].includes(e.key))return;
-  e.preventDefault();const n=idees.length;viser(e.key==='ArrowDown'?(rang+1)%n:rang<=0?n-1:rang-1);
-});
-$('ville').addEventListener('blur',fermer);
-$('chercher').addEventListener('submit',async e=>{
-  e.preventDefault();if(rang>=0){allerA(idees[rang]);return}
-  const v=$('ville').value.trim();fermer();if(!v){etat('Tapez une ville ou un code postal.');return}
-  const n=++essai;etat('Recherche de la commune…');
-  try{
-    const r=await communes(v,'1');if(n!==essai)return;
-    if(!r.length){$('stations').replaceChildren();etat('Commune introuvable. Vérifiez le nom ou le code postal.');return}
-    allerA(r[0]);
-  }catch{if(n===essai)etat('La recherche de commune ne répond pas. Réessayez dans un instant.')}
-});
-$('rayon').addEventListener('change',stations);
-const NS='http://www.w3.org/2000/svg';
-const s=(n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e};
-function dessiner(){
-  if(!D)return;
-  PER.forEach(n=>$('p-'+n).setAttribute('aria-pressed',n===N));
-  const svg=$('graphe'),L=svg.clientWidth,H=svg.clientHeight,m={g:46,d:12,h:12,b:28},c=D.carburants[C];
-  const der=c.historique.at(-1),base=der[1];
-  const pts=c.historique.slice(-N).map(([d,v])=>({d,v}));
-  const fut=c.previsions.map(x=>({d:x.date,n:base+x.variation_c/100,b:base+x.bas_c/100,t:base+x.haut_c/100}));
-  const t0=jour(pts[0].d),t1=jour(fut.at(-1).d);
-  const v=[...pts.map(p=>p.v),...fut.flatMap(f=>[f.b,f.t])];
-  const pas=[.01,.02,.05,.1,.2].find(q=>(Math.max(...v)-Math.min(...v))/q<=5)??.5;
-  const y0=Math.floor(Math.min(...v)/pas)*pas,y1=Math.ceil(Math.max(...v)/pas)*pas;
-  const X=d=>m.g+(jour(d)-t0)/(t1-t0)*(L-m.g-m.d),Y=q=>m.h+(y1-q)/(y1-y0)*(H-m.h-m.b);
-  const o=[];
-  for(let q=y0;q<=y1+pas/2;q+=pas)o.push(s('line',{x1:m.g,x2:L-m.d,y1:Y(q),y2:Y(q),stroke:'var(--trait)'}),s('text',{x:m.g-6,y:Y(q)+4,'text-anchor':'end'},nb(q,2)));
-  const k=Math.ceil(pts.length/Math.max(2,Math.floor(L/170)));
-  for(let i=0;i<pts.length&&(!i||X(pts[i].d)<L-m.d-100);i+=k)o.push(s('text',{x:X(pts[i].d),y:H-8,'text-anchor':i?'middle':'start'},court(pts[i].d)));
-  o.push(s('text',{x:L-m.d,y:H-8,'text-anchor':'end'},court(fut.at(-1).d)));
-  const lig=(a,f)=>a.map((p,i)=>(i?'L':'M')+X(p.d).toFixed(1)+' '+Y(f(p)).toFixed(1)).join('');
-  const F=[{d:der[0],n:base,b:base,t:base},...fut];
-  o.push(s('path',{d:lig(F,p=>p.t)+lig([...F].reverse(),p=>p.b).replace('M','L')+'Z',fill:'var(--nous)','fill-opacity':.14}));
-  const trait={fill:'none','stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'};
-  o.push(s('path',{d:lig(pts,p=>p.v),stroke:'var(--encre)',...trait}));
-  const fin=fut.at(-1);
-  const point=(y,q)=>s('circle',{cx:X(fin.d),cy:Y(y),r:5,fill:q,stroke:'var(--carte)','stroke-width':2});
-  o.push(s('path',{d:lig(F,p=>p.n),stroke:'var(--nous)',...trait}),point(fin.n,'var(--nous)'));
-  const vis=s('line',{y1:m.h,y2:H-m.b,stroke:'var(--axe)',visibility:'hidden'});o.push(vis);
-  svg.replaceChildren(...o);
-  G={L,vis,tout:[...pts.map(p=>({d:p.d,x:X(p.d),l:[['var(--encre)',p.v,'observé']]})),
-    ...fut.map(f=>({d:f.d,x:X(f.d),l:[['var(--nous)',f.n,'nous']],z:`entre ${nb(f.b,3)} et ${nb(f.t,3)} €`}))]};
-  montrer(actif);
-}
-function montrer(i){
-  const b=$('bulle');if(!G)return;
-  if(i>=G.tout.length)i=-1;actif=i;
-  if(i<0){b.style.visibility='hidden';G.vis.setAttribute('visibility','hidden');return}
-  const p=G.tout[i];G.vis.setAttribute('x1',p.x);G.vis.setAttribute('x2',p.x);G.vis.setAttribute('visibility','visible');
-  b.replaceChildren(el('div',long(p.d)),...p.l.map(([c,v,n])=>{const d=el('div'),q=el('i');q.style.background=c;d.append(q,el('b',nb(v,3)+' €'),' '+n);return d}),...(p.z?[el('div',p.z)]:[]));
-  b.style.visibility='visible';b.style.top='8px';
-  b.style.left=Math.max(0,Math.min(G.L-b.offsetWidth,p.x>G.L/2?p.x-b.offsetWidth-12:p.x+12))+'px';
-}
-const svg=$('graphe');
-svg.addEventListener('pointermove',e=>{if(!G)return;const x=e.clientX-svg.getBoundingClientRect().left;let k=0;G.tout.forEach((p,i)=>{if(Math.abs(p.x-x)<Math.abs(G.tout[k].x-x))k=i});montrer(k)});
-svg.addEventListener('pointerleave',()=>montrer(-1));svg.addEventListener('blur',()=>montrer(-1));
-svg.addEventListener('keydown',e=>{if(!G||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const n=G.tout.length;montrer(actif<0?n-1:Math.max(0,Math.min(n-1,actif+(e.key==='ArrowRight'?1:-1))))});
-CARB.forEach(c=>$('b-'+c).addEventListener('click',()=>{C=c;if(D)rendre();stations()}));
-PER.forEach(n=>$('p-'+n).addEventListener('click',()=>{N=n;actif=-1;dessiner()}));
-$('litres').addEventListener('input',()=>{if(D)plein()});
-const ro=new ResizeObserver(dessiner);ro.observe(svg);
-const lire=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
-// La version du dépôt est la plus fraîche ; à défaut, celle livrée avec la page.
-lire(DIRECT).catch(()=>lire('donnees.json')).then(d=>{D=d;rendre()})
-  .catch(()=>{$('titre').textContent='Données indisponibles';$('resume').textContent='Impossible de charger la prévision. Réessayez dans quelques minutes.'});
-}
-</script>
+<dialog id="aller" aria-labelledby="aller-titre"></dialog>
+<noscript><p class="large">Carbu-Bench a besoin de JavaScript pour afficher les prix.</p></noscript>
 </body>
 </html>
