@@ -18,6 +18,8 @@ jobs:
       - name: Relever les cotations
         id: releve
         continue-on-error: true
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
         run: python3 scripts/archive_marches.py
       - name: Committer (même après un échec, pour garder la trace)
         run: |
