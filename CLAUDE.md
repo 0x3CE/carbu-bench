@@ -6,9 +6,9 @@ Le livrable est une réponse chiffrée, positive ou négative. L'interface vient
 
 ## Qui fait quoi
 
-- **Aj code** : modèles, features, walk-forward, métriques, test statistique.
-- **Claude Code fait** : ingestion, parsing, stockage, CI, tests de plomberie, graphiques.
-- Sur la partie d'Aj, Claude Code explique, relit et pose des questions. Il n'écrit pas la solution sans demande explicite.
+- **Claude Code fait tout le code** : ingestion, parsing, stockage, CI, tests, graphiques, et aussi modèles, features, walk-forward, métriques et test statistique (décision d'Aj du 2026-12-24 : « les meilleures prévisions possibles »).
+- **Aj décide** : sources de données, règles du duel, choix de méthode. Claude Code les lui soumet et explique ses choix.
+- Claude Code n'écrit pas dans `.github/workflows` : il écrit le workflow hors du dépôt et dit à Aj où le poser.
 
 ## Règles du duel (figées avant le premier résultat)
 
