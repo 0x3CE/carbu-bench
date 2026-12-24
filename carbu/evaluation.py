@@ -16,7 +16,9 @@ Convention, commune à tous les modèles :
 from __future__ import annotations
 
 from collections.abc import Iterable
+from math import atan, exp, lgamma, pi, sqrt
 
+import numpy as np
 import pandas as pd
 
 COLONNES_PREVISION = ["carburant", "origine", "horizon", "variation_predite_c"]
@@ -68,3 +70,29 @@ def resumer(erreurs: pd.DataFrame, par: list[str]) -> pd.DataFrame:
     return (erreurs.groupby(par)
                    .agg(mae_c=("abs_c", "mean"), mape_pct=("abs_pct", "mean"), n=("abs_c", "size"))
                    .reset_index())
+
+
+def p_student(stat: float, ddl: int) -> float:
+    """P(|T| > |stat|) pour une loi de Student (intégration après T = √ddl·tan θ, sans SciPy)."""
+    theta = np.linspace(atan(abs(stat) / sqrt(ddl)), pi / 2, 20001)
+    f = np.cos(theta) ** (ddl - 1)
+    aire = float((f[1:] + f[:-1]).sum() / 2 * (theta[1] - theta[0]))
+    return min(1.0, 2 * aire * exp(lgamma((ddl + 1) / 2) - lgamma(ddl / 2)) / sqrt(pi))
+
+
+def diebold_mariano(perte_a: pd.Series, perte_b: pd.Series, h: int) -> dict:
+    """Test de Diebold-Mariano (bilatéral), correction de Harvey-Leybourne-Newbold.
+
+    Pertes dans l'ordre chronologique, une par origine. Variance HAC à h−1 retards
+    (poids de Bartlett). Statistique négative : A fait mieux que B.
+    """
+    d = np.asarray(perte_a, dtype=float) - np.asarray(perte_b, dtype=float)
+    n = len(d)
+    if n <= 2 * h:
+        raise ValueError("trop peu de prévisions")
+    c = d - d.mean()
+    variance = c @ c / n + 2 * sum((1 - k / h) * (c[k:] @ c[:-k]) / n for k in range(1, h))
+    if variance <= 0:
+        return {"stat": float("nan"), "p": float("nan"), "n": n}
+    stat = d.mean() / np.sqrt(variance / n) * np.sqrt((n + 1 - 2 * h + h * (h - 1) / n) / n)
+    return {"stat": float(stat), "p": p_student(stat, n - 1), "n": n}

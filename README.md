@@ -13,6 +13,7 @@ et mieux que « demain = aujourd'hui » ? Règles du duel : voir `CLAUDE.md`. Ch
 - `carbu/fiscalite.py` + `data/fiscalite/` : accise (TICPE) et TVA depuis 2007, passage TTC → HT. Chaque taux porte sa source et son statut.
 - `carbu/marches.py` : Brent et produits raffinés (EIA via FRED), EUR/USD (BCE), en c€/L.
 - `scripts/archive_marches.py` → `data/marches/` : horodatage des cotations, pour mesurer leur délai de publication.
+- `carbu/modele_ecm.py` : modèle à correction d'erreur asymétrique. `scripts/etape2_ecm.py` → `resultats/etape2_ecm.md` : comparaison au naïf hors échantillon.
 - `data/prix_quotidiens/` : `instantanes.csv` (chaque instantané et l'heure où nous l'avons vu), `revisions.csv`, `manifeste.csv` (chaque tentative, même ratée).
 - `data/chiffrex/national/` : une copie par jour, jamais écrasée. `data/chiffrex/manifeste.csv` en garde la trace.
 - `data/nous/AAAA-MM-JJ.csv` : nos prévisions, committées avant la vérité.
