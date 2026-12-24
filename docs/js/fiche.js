@@ -9,8 +9,10 @@ export const fraicheur = s => s.age === 0 ? `Prix relevé aujourd'hui à ${s.maj
 /** Phrase d'économie, trajet déduit. gain vient de stations.js, ou null. */
 export function phraseGain(gain, litres) {
   if (!gain) return null;
-  if (gain.net >= .5) return el('p', `Environ ${nb(gain.net, 2)} € d'économie sur ${litres} L, trajet déduit`, 'gain');
-  if (gain.plein >= .5) return el('p', `${nb(gain.plein, 2)} € de moins au plein, mais ${nb(gain.trajet, 2)} € de trajet`, 'gain faible');
+  if (gain.net >= .5) return el('p', `Environ ${nb(gain.net, 2)} € d'économie sur ${litres} L, aller-retour déduit`, 'gain');
+  if (gain.plein < .5) return null;
+  if (gain.net >= .05) return el('p', `Petite économie : ${nb(gain.net, 2)} € sur ${litres} L, aller-retour déduit`, 'gain faible');
+  return el('p', `Ne vaut pas un détour : vous gagnez ${nb(gain.plein, 2)} € sur ${litres} L, mais l'aller-retour coûte ${nb(gain.trajet, 2)} € de carburant`, 'gain faible');
   return null;
 }
 export function contenu(s, gain, litres) {

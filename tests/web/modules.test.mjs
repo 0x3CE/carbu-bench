@@ -5,6 +5,7 @@ import { readdirSync } from 'node:fs';
 import { DOCS, ilYA, lireDoc } from './dom.mjs';
 import { conseil, force, motDuJour, ronds } from '../../docs/js/tendance.js';
 import { economie, km, trier } from '../../docs/js/stations.js';
+import { phraseGain } from '../../docs/js/fiche.js';
 import { monde, terre } from '../../docs/js/carte.js';
 import { decider, tenue } from '../../docs/js/quand.js';
 import { qr } from '../../docs/js/qr.js';
@@ -45,6 +46,14 @@ test('économie : trajet aller-retour déduit', () => {
   assert.ok(Math.abs(g.net - (g.plein - g.trajet)) < 1e-9);
   assert.equal(economie({ prix: 1.8, km: 1, vieux: true }, 1.9, 50, 6.5), null);
   assert.equal(economie({ prix: 1.8, km: 1 }, null, 50, 6.5), null);
+});
+test('économie : phrases claires', () => {
+  globalThis.document = { createElement: () => ({ append() {} }) };
+  const dire = (plein, trajet) => phraseGain({ plein, trajet, net: plein - trajet }, 50)?.textContent;
+  assert.match(dire(3, 1), /^Environ 2,00 € d'économie sur 50 L/);
+  assert.match(dire(.62, .29), /^Petite économie : 0,33 € sur 50 L/);
+  assert.match(dire(.66, 2.12), /^Ne vaut pas un détour : vous gagnez 0,66 € .* coûte 2,12 €/);
+  assert.equal(dire(.3, .1), undefined);
 });
 test('tris : les prix anciens restent en dernier', () => {
   const l = [{ id: 1, prix: 1.7, km: 9 }, { id: 2, prix: 1.75, km: 1 }, { id: 3, prix: 1.5, km: .5, vieux: true }];
