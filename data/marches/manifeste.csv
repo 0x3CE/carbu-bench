@@ -11,3 +11,5 @@ tentative_utc,source,statut,octets,sha256,derniere_date,nouveaux,revises,detail
 2026-12-24T14:16:33+00:00,bce,ok,1497303,7522a2e72ffd5f4b877e7c0bc2a2b6a86928dde210fbaaeacb29f32681e78d9b,2026-12-23,0,0,
 2026-12-24T14:18:32+00:00,eia,echec_telechargement,,,,0,0,"HTTP Error 403: Forbidden | <HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access ""http&#58;&#47;&#47;api&#45;a&#46;eia&#46;gov&#47;v2&#47;petroleum&#47;pri&#47;spt&#47;data&#47;&#63;"" on this server.<P> Reference&#32;&#35;18&#46;e672cd17&"
 2026-12-24T14:18:48+00:00,bce,ok,1497303,7522a2e72ffd5f4b877e7c0bc2a2b6a86928dde210fbaaeacb29f32681e78d9b,2026-12-23,0,0,
+2026-12-24T14:31:27+00:00,eia,ok,20708,21a5467c4699d9931124ffd027ff882b9ebc7e2407f704e8f1635b9c5eaf385b,2026-12-22,61,0,
+2026-12-24T14:31:28+00:00,bce,ok,1497303,7522a2e72ffd5f4b877e7c0bc2a2b6a86928dde210fbaaeacb29f32681e78d9b,2026-12-23,0,0,
