@@ -3,7 +3,7 @@ on:
   schedule:                  # sept chances avant la limite de 05:00 UTC ; la première qui réussit suffit
     - cron: "12,42 2,3 * * *"
     - cron: "2,17,32 4 * * *"
-  workflow_dispatch:         # à la main : simple essai, rien n'est enregistré
+  workflow_dispatch:         # à la main : la prévision est un simple essai, elle n'est pas enregistrée
 permissions:
   contents: write
 concurrency:
@@ -30,12 +30,15 @@ jobs:
       - name: Mettre à jour le tableau du duel
         continue-on-error: true      # un souci d'affichage ne doit pas bloquer la prévision
         run: python scripts/duel.py
+      - name: Mettre à jour la page web
+        continue-on-error: true
+        run: python scripts/page.py
       - name: Committer
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/nous resultats/duel.md
+          git add data/nous resultats/duel.md docs/donnees.json
           git diff --cached --quiet && exit 0
-          git commit -m "Prévision et duel du $(date -u +%Y-%m-%d)"
+          git commit -m "Prévision, duel et page du $(date -u +%Y-%m-%d)"
           git pull --rebase
           git push
