@@ -126,3 +126,24 @@ def test_motif_du_refus_note_sans_la_cle(tmp_path):
     m = {x["source"]: x for x in lire(dest / "manifeste.csv")}
     assert "403" in m["eia"]["detail"] and "API_KEY_INVALID" in m["eia"]["detail"]
     assert CLE not in m["eia"]["detail"] + r.stdout + r.stderr
+
+
+def test_nom_de_client_accepte_par_l_eia(tmp_path):
+    class PareFeu(BaseHTTPRequestHandler):
+        def do_GET(self):
+            refus = "carbu-bench" in self.headers.get("User-Agent", "")
+            self.send_response(403 if refus else 200)
+            self.end_headers()
+            self.wfile.write(b"Access Denied" if refus else BASE_EIA)
+
+        def log_message(self, *args):
+            pass
+
+    serveur = HTTPServer(("127.0.0.1", 0), PareFeu)
+    threading.Thread(target=serveur.serve_forever, daemon=True).start()
+    try:
+        r, _ = lancer(tmp_path, None, BASE_BCE,
+                      MARCHES_URL_EIA=f"http://127.0.0.1:{serveur.server_port}/")
+    finally:
+        serveur.shutdown()
+    assert r.returncode == 0, r.stderr

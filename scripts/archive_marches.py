@@ -75,16 +75,19 @@ SOURCES = {
         "MARCHES_URL_BCE",
         "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?format=csvdata"),
 }
+# Le pare-feu de l'EIA répond 403 à « carbu-bench/1.0 » (constaté le 2026-12-24) :
+# pour cette source, on garde le nom par défaut de Python.
+ENTETES = {"eia": {}, "bce": {"User-Agent": "carbu-bench/1.0"}}
 OBSERVATIONS = ["source", "serie", "date_valeur", "valeur", "vu_le_utc"]
 REVISIONS = ["source", "serie", "date_valeur", "avant", "apres", "vu_le_utc"]
 MANIFESTE = ["tentative_utc", "source", "statut", "octets", "sha256", "derniere_date",
              "nouveaux", "revises", "detail"]
 
 
-def telecharger(url: str) -> bytes:
+def telecharger(url: str, entetes: dict) -> bytes:
     for n in range(1, ESSAIS + 1):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "carbu-bench/1.0"})
+            req = urllib.request.Request(url, headers=entetes)
             with urllib.request.urlopen(req, timeout=60) as rep:
                 return rep.read()
         except OSError as err:
@@ -155,7 +158,7 @@ def relever(source: str, url: str, deja_vus: dict) -> tuple[bool, list, list, di
         print(f"{source} : CLÉ ABSENTE, définir EIA_API_KEY", file=sys.stderr)
         return False, [], [], {**trace, "statut": "cle_absente", "detail": "EIA_API_KEY non définie"}
     try:
-        brut = telecharger(url)
+        brut = telecharger(url, ENTETES[source])
     except OSError as err:
         detail = masquer(motif(err))[:300]
         print(f"{source} : TÉLÉCHARGEMENT IMPOSSIBLE : {detail}", file=sys.stderr)
