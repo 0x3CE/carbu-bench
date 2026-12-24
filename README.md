@@ -26,7 +26,7 @@ et mieux que « demain = aujourd'hui » ? Règles du duel : voir `CLAUDE.md`. Ch
   Creative Commons Attribution (CC BY). Ressource :
   https://www.data.gouv.fr/api/1/datasets/r/f2b868f5-feb8-4fc7-9735-a4f9632b7e98
   Les fichiers de `data/chiffrex/` sont des copies non modifiées.
-- **Cotations EIA** (U.S. Energy Information Administration), domaine public : historique via FRED (Federal Reserve Bank of St. Louis), relevé quotidien via l'API de l'EIA (clé dans le secret GitHub `EIA_API_KEY`).
+- **Cotations : U.S. Energy Information Administration (EIA)**. `data/marches/` contient les valeurs d'origine ; les prix en c€/L sont calculés par nous (conversion avec le taux BCE) et ne sont pas des données de l'EIA. L'EIA n'approuve ni ne cautionne ce projet. Historique via FRED (Federal Reserve Bank of St. Louis), relevé quotidien via l'API de l'EIA (clé dans le secret GitHub `EIA_API_KEY`).
 - **Taux de change de référence EUR/USD**, Banque centrale européenne.
 - **Barèmes de l'accise** : Institut des politiques publiques (barèmes IPP), complétés par Wikipédia, voir `data/fiscalite/accise.csv`.
 - **Prix des carburants en France**, ministère de l'Économie, Licence Ouverte / Etalab :
