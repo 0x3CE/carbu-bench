@@ -16,6 +16,7 @@ et mieux que « demain = aujourd'hui » ? Règles du duel : voir `CLAUDE.md`. Ch
 - `carbu/modele_ecm.py` : modèle à correction d'erreur asymétrique. `scripts/etape2_ecm.py` → `resultats/etape2_ecm.md` : comparaison au naïf hors échantillon.
 - `carbu/probabilites.py` : probabilités de baisse, de stabilité et de hausse. Leur fiabilité : `scripts/etape3_probas.py` → `resultats/etape3_probas.md`.
 - `scripts/publier.py` → `data/nous/` : prévision du jour, avant 05:00 UTC (`--essai --local` pour l'afficher sans l'enregistrer).
+- `scripts/duel.py` → `resultats/duel.md` : tableau du duel, mis à jour chaque nuit.
 - `data/prix_quotidiens/` : `instantanes.csv` (chaque instantané et l'heure où nous l'avons vu), `revisions.csv`, `manifeste.csv` (chaque tentative, même ratée).
 - `data/chiffrex/national/` : une copie par jour, jamais écrasée. `data/chiffrex/manifeste.csv` en garde la trace.
 - `data/nous/AAAA-MM-JJ.csv` : nos prévisions, committées avant la vérité.
