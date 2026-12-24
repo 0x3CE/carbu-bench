@@ -1,0 +1,39 @@
+name: publier
+on:
+  schedule:                  # trois chances avant la limite de 05:00 UTC ; la première qui réussit suffit
+    - cron: "12 2 * * *"
+    - cron: "12 3 * * *"
+    - cron: "2 4 * * *"
+  workflow_dispatch:         # à la main : simple essai, rien n'est enregistré
+permissions:
+  contents: write
+concurrency:
+  group: publier
+  cancel-in-progress: false
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Installer NumPy et pandas
+        run: pip install numpy==1.26.4 pandas==2.1.3
+      - name: Calculer la prévision du jour
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+          ESSAI: ${{ github.event_name == 'workflow_dispatch' && '--essai' || '' }}
+        run: python scripts/publier.py $ESSAI
+      - name: Committer
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/nous
+          git diff --cached --quiet && exit 0
+          git commit -m "Prévision du $(date -u +%Y-%m-%d)"
+          git pull --rebase
+          git push
