@@ -93,6 +93,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--nous)}
 #pins .prixp.un{background:#ffd21f;color:#191919;font-size:18px}
 #pins .prixp.un::after{border-top-color:#ffd21f}
 #pins .prixp.vu{box-shadow:0 0 0 4px #257de0,0 2px 6px #0006}
+#pins .prixp.vieux{background:#666;color:#fff}
+#pins .prixp.vieux::after{border-top-color:#666}
 #pins .point{width:28px;height:28px;background:radial-gradient(circle,#191919 5px,#fff 5.5px 7px,transparent 7.5px)}
 #pins i{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#257de0;border:4px solid #fff;box-shadow:0 1px 5px #0008}
 .zoom{position:absolute;top:12px;right:12px;display:grid;gap:6px;z-index:200}
@@ -331,17 +333,20 @@ async function stations(){
   const n=++essai,c=C,R=Number($('rayon').value),{lon,lat,nom}=LIEU;
   etat(`Recherche ${nom}…`);$('stations').replaceChildren();
   // position arrondie à 0,01° : on demande un peu plus large, puis on mesure ici
-  const q=new URLSearchParams({limit:'100',order_by:c+'_prix',select:`id,adresse,ville,cp,geom,${c}_prix,${c}_maj,${c}_rupture_type`,
-    where:`within_distance(geom,geom'POINT(${lon.toFixed(2)} ${lat.toFixed(2)})',${R+1}km) and ${c}_prix is not null`});
+  const lire1=(k,filtre='')=>json(API+'?'+new URLSearchParams({limit:'100',order_by:k+'_prix',select:`id,adresse,ville,cp,geom,${k}_prix,${k}_maj,${k}_rupture_type`,
+    where:`within_distance(geom,geom'POINT(${lon.toFixed(2)} ${lat.toFixed(2)})',${R+1}km) and ${k}_prix is not null${filtre}`}))
+    .then(d=>d.results.filter(s=>s.geom&&!s[k+'_rupture_type']&&s[k+'_maj']).map(s=>({...s,p:s[k+'_prix'],m:s[k+'_maj'],k:km(LIEU,s.geom),sp95:k==='sp95'})));
   let d;
-  try{d=await json(API+'?'+q)}catch{if(n===essai)etat('Le service public des prix ne répond pas. Réessayez dans un instant.');return}
+  // une voiture à l'E10 roule aussi au SP95 : on l'ajoute là où l'E10 manque
+  try{d=(await Promise.all([lire1(c),...(c==='e10'?[lire1('sp95',' and e10_prix is null')]:[])])).flat()}
+  catch{if(n===essai)etat('Le service public des prix ne répond pas. Réessayez dans un instant.');return}
   if(n!==essai)return;
-  // un prix de plus de 7 jours n'est pas fiable. Les dates sont celles de la station, lues sans conversion.
-  const lim=new Date();lim.setHours(0,0,0,0);lim.setDate(lim.getDate()-7);
-  const tous=d.results.filter(s=>s.geom&&!s[c+'_rupture_type']&&s[c+'_maj']&&jour(s[c+'_maj'].slice(0,10))>=lim)
-    .map(s=>({...s,p:s[c+'_prix'],m:s[c+'_maj'],k:km(LIEU,s.geom)})).filter(s=>s.k<=R).sort((a,b)=>a.p-b.p||a.k-b.k),l=tous.slice(0,8);
+  // plus de 7 jours : gardé mais signalé, après les autres ; plus de 30 jours : écarté. Dates de la station, lues sans conversion.
+  const auj=new Date();auj.setHours(0,0,0,0);
+  const tous=d.map(s=>({...s,age:Math.round((auj-jour(s.m.slice(0,10)))/864e5)})).map(s=>({...s,vieux:s.age>7}))
+    .filter(s=>s.k<=R&&s.age<=30).sort((a,b)=>a.vieux-b.vieux||a.p-b.p||a.k-b.k),l=tous.slice(0,8);
   if(!l.length){epingler([],[]);const e=R/111;cadrer([{lon,lat:lat-e},{lon,lat:lat+e}]);etat(`Aucun prix récent pour ${LE[c]} à moins de ${R} km. Essayez un rayon plus large.`);return}
-  const moy=D?D.carburants[c].historique.at(-1)[1]:null,litres=Number($('litres').value),g=moy==null?0:(moy-l[0].p)*litres;
+  const moy=D?D.carburants[c].historique.at(-1)[1]:null,litres=Number($('litres').value),g=moy==null||l[0].vieux?0:(moy-l[0].p)*litres;
   etat(`${LE[c][0].toUpperCase()+LE[c].slice(1)} ${nom}, à ${R} km maximum.`+(g>=.5?` La moins chère vous fait économiser ${nb(g,2)} € sur ${litres} litres par rapport à la moyenne nationale.`:''));
   $('stations').replaceChildren(...l.map(s=>{
     const li=el('li'),v=el('button',nb(s.p,3)+' €','voir'),i=el('div');
@@ -351,7 +356,7 @@ async function stations(){
   epingler(tous,l);cadrer([LIEU,...l.map(s=>s.geom)]);
 }
 const rue=s=>s.adresse||'Adresse non précisée';
-const detail=s=>`${s.cp??''} ${s.ville??''} · ${nb(s.k,1)} km à vol d'oiseau · prix du ${court(s.m.slice(0,10))} à ${s.m.slice(11,16)}`;
+const detail=s=>`${s.cp??''} ${s.ville??''} · ${nb(s.k,1)} km à vol d'oiseau · ${s.sp95?'SP95, pas d\'E10 ici · ':''}prix du ${court(s.m.slice(0,10))} ${s.vieux?`(${s.age} jours, à vérifier)`:'à '+s.m.slice(11,16)}`;
 function bouton(s){const b=el('button','Y aller','y');b.type='button';b.setAttribute('aria-label','Y aller : '+rue(s));b.addEventListener('click',()=>aller(s));return b}
 
 // --- Carte : fond Plan IGN (WMTS public), sans bibliothèque
@@ -386,7 +391,7 @@ function carte(){
     if(!p.s)continue;
     const libre=(p.haut||p.s===K.vu)&&pris.every(([a,b])=>Math.abs(a-x)>76||Math.abs(b-y)>42);
     if(libre)pris.push([x,y]);
-    p.e.className=libre?'prixp'+(p.rang?'':' un')+(p.s===K.vu?' vu':''):'point';p.e.textContent=libre?nb(p.s.p,3):'';
+    p.e.className=libre?'prixp'+(p.rang?'':' un')+(p.s===K.vu?' vu':'')+(p.s.vieux?' vieux':''):'point';p.e.textContent=libre?nb(p.s.p,3):'';
     p.e.style.zIndex=libre?(p.s===K.vu?100:50-Math.min(40,p.rang)):1;
   }
 }
