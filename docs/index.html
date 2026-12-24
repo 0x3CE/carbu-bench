@@ -3,181 +3,263 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Carburant à 7 jours</title>
-<meta name="description" content="Prévision expérimentale du prix moyen du gazole et du SP95-E10 en France à 7 jours, avec probabilités de baisse, de stabilité et de hausse.">
+<title>Le plein, maintenant ou plus tard ?</title>
+<meta name="description" content="Faut-il faire le plein maintenant ou attendre ? Prévision gratuite du prix du gazole et du SP95-E10 en France, jour par jour sur 7 jours, avec les chances de baisse et de hausse.">
 <style>
 :root{color-scheme:light dark;
 --page:light-dark(#f9f9f9,#0b0b0b);--carte:light-dark(#fff,#191919);--encre:light-dark(#191919,#efefef);--gris:light-dark(#666,#9c9c9c);
 --trait:light-dark(#e7e7e7,#303030);--axe:light-dark(#c2c2c2,#474747);
 --nous:light-dark(#257de0,#338ced);--autre:light-dark(#f47230,#e76624);
---baisse:light-dark(#257de0,#2370cd);--stable:light-dark(#d9d9d9,#474747);--hausse:light-dark(#dc3c3d,#dc3c3d);
---pompe:#ffd21f}
+--baisse:light-dark(#257de0,#2370cd);--stable:light-dark(#d0d0d0,#5a5a5a);--hausse:#dc3c3d}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--page);color:var(--encre);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-.bande{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--encre);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.bande{padding:clamp(32px,5vw,64px) max(5vw,16px)}
 .bande>*{max-width:1080px;margin-inline:auto}
-#tete{background:var(--pompe);color:#191919}
+section:nth-of-type(odd){background:var(--carte)}
+h1{font-size:clamp(38px,7vw,68px);line-height:1;margin:0 0 16px;letter-spacing:-.03em;text-wrap:balance}
+h2{font-size:clamp(24px,3.4vw,34px);line-height:1.1;margin:0 auto 8px;letter-spacing:-.02em}
+p{margin:0 0 12px;max-width:62ch}
+.bande>p{margin-inline:auto;max-width:1080px}
+.note{color:var(--gris);font-size:15px}
+a{color:inherit}
+button{font:600 16px system-ui,sans-serif;min-height:44px;cursor:pointer}
+:focus-visible{outline:3px solid var(--nous);outline-offset:2px}
+
+#tete{background:#ffd21f;color:#191919;padding-bottom:0;overflow:hidden}
 #tete[data-c=e10]{background:#7ed08a}
-.barre{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:clamp(20px,4vw,40px)}
-.barre strong{font-size:18px}
-.choix{display:flex;border:2px solid #191919;border-radius:10px;overflow:hidden}
-.choix button{min-height:44px;padding:0 18px;border:0;background:none;color:#191919;font:600 16px system-ui,sans-serif;cursor:pointer}
-.choix button[aria-pressed=true]{background:#191919;color:#fff}
-button:focus-visible,summary:focus-visible,a:focus-visible,.part:focus-visible,svg:focus-visible{outline:3px solid var(--nous);outline-offset:2px}
-h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance}
-h2{font-size:22px;line-height:1.2;margin:0 0 6px}
-p{margin:0 0 12px;max-width:68ch}
-.note{color:var(--gris);font-size:14px}
-#tete p{font-size:18px}
-.avis{background:#191919;color:#fff;border-radius:8px;padding:10px 14px;font-size:15px!important;display:inline-block}
-.reperes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:24px}
-.reperes div{border-top:2px solid #191919;padding-top:8px}
-.reperes b{display:block;font-size:clamp(22px,4vw,34px);line-height:1.15}
-.reperes span{font-size:14px}
-.parts{display:flex;gap:2px;height:28px;margin:16px auto 10px}
-.part{border-radius:4px;font:600 14px/28px system-ui,sans-serif;padding-left:8px;overflow:visible;white-space:nowrap;color:#fff}
-.part.stable{color:var(--encre)}
-.legende{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--gris);margin-bottom:12px}
+.scene{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end}
+.dire{align-self:center;padding-bottom:clamp(32px,5vw,64px)}
+.dire p{font-size:clamp(18px,2.2vw,21px)}
+.marque{font-weight:700;margin-bottom:24px}
+#avis{background:#191919;color:#fff;border-radius:8px;padding:10px 14px;font-size:15px;display:inline-block}
+.totem{display:flex;flex-direction:column;align-items:center;width:100%;max-width:380px;justify-self:end}
+.panneau{width:100%;background:#191919;color:#fff;border-radius:18px;padding:16px;box-shadow:10px 10px 0 #0002}
+.panneau>span{display:block;font-size:14px;color:#c9c9c9;margin:0 4px 10px}
+.panneau button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;width:100%;padding:12px 14px;margin-top:8px;border:3px solid transparent;border-radius:12px;background:#2b2b2b;color:#fff;text-align:left}
+.panneau button[aria-pressed=true]{border-color:#fff;background:#000}
+.panneau button:focus-visible{outline-color:#fff}
+.panneau b{font-size:clamp(30px,4.4vw,44px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.panneau i{font-style:normal;display:inline-block;padding:3px 9px;border-radius:6px;color:#191919;background:#ffd21f;font-size:15px}
+#b-e10 i{background:#7ed08a}
+.panneau small{display:block;font-weight:400;font-size:13px;color:#c9c9c9;margin-top:6px}
+.pied{width:64px;height:clamp(28px,6vw,72px);background:linear-gradient(90deg,#3a3a3a 60%,#191919 60%)}
+
+.jours{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-top:24px;padding:0;list-style:none}
+.jours li{background:var(--page);border-radius:14px;padding:14px 12px;display:flex;flex-direction:column;gap:4px}
+.jours span{font-size:14px;color:var(--gris)}
+.jours strong{font-size:16px}
+.jours b{font-size:22px;letter-spacing:-.01em}
+.fleche{font-size:34px;line-height:1.1}
+.mini{display:flex;gap:2px;height:8px;margin-top:6px}
+.mini div{border-radius:4px;min-width:3px}
+.legende{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;color:var(--gris);margin-top:16px;margin-bottom:12px}
 .legende i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.legende i.l{height:2px;width:18px;vertical-align:4px;border-radius:1px}
-section.bande{border-top:1px solid var(--trait)}
-section.bande:nth-of-type(odd){background:var(--carte)}
+.legende i.l{height:3px;width:18px;vertical-align:4px}
+
+.plein{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,72px);align-items:center}
+.plein label{display:block;font-weight:600;margin-top:16px}
+input[type=range]{width:100%;height:44px;accent-color:var(--nous)}
+.prix{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.prix div{background:var(--carte);border-radius:14px;padding:18px}
+.prix b{display:block;font-size:clamp(28px,5vw,46px);line-height:1.1;letter-spacing:-.02em}
+.prix span{font-size:15px;color:var(--gris)}
+.prix p{grid-column:1/-1;margin:0}
+
+.choix{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.choix button{border:1px solid var(--axe);border-radius:99px;background:none;color:var(--encre);padding:0 18px}
+.choix button[aria-pressed=true]{background:var(--encre);color:var(--carte)}
 .graphe{position:relative}
 svg{display:block;width:100%;height:320px;touch-action:pan-y}
 svg text{fill:var(--gris);font-size:13px}
 #bulle{position:absolute;pointer-events:none;background:var(--carte);border:1px solid var(--axe);border-radius:8px;padding:8px 10px;font-size:14px;line-height:1.4;box-shadow:0 2px 10px #0003;visibility:hidden;white-space:nowrap}
-#bulle b{font-variant-numeric:tabular-nums}
 #bulle i{display:inline-block;width:14px;height:2px;margin-right:6px;vertical-align:4px}
+.match{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px;margin-bottom:20px}
+.match div{border-top:4px solid var(--axe);padding-top:10px}
+.match b{display:block;font-size:clamp(24px,4.4vw,40px);line-height:1.15;letter-spacing:-.02em}
+.match span{font-size:15px;color:var(--gris)}
+.jauge{height:8px;border-radius:4px;background:color-mix(in srgb,var(--nous) 22%,transparent);margin:14px auto 10px}
+.jauge div{height:100%;border-radius:4px;background:var(--nous)}
 table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
 th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--trait)}
 th{font-weight:600;color:var(--gris);font-size:14px}
 th:first-child,td:first-child{text-align:left}
 .defile{overflow-x:auto}
 summary{cursor:pointer;min-height:44px;line-height:44px;color:var(--gris)}
-.jauge{height:8px;border-radius:4px;background:color-mix(in srgb,var(--nous) 22%,transparent);margin:14px auto 10px}
-.jauge div{height:100%;border-radius:4px;background:var(--nous)}
-.deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:32px}
-a{color:inherit}
-@media(max-width:560px){.reperes{grid-template-columns:1fr 1fr}th,td{padding:7px 3px;font-size:14px}}
+@media(max-width:820px){
+.jours{grid-template-columns:minmax(0,1fr);gap:8px}
+.jours li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;column-gap:10px;align-items:center;padding:10px 14px}
+.jours .fleche{grid-row:1/3}.jours .jour{grid-column:2;grid-row:1}.jours .mot{grid-column:2;grid-row:2}
+.jours b{grid-column:3;grid-row:1;text-align:right}.jours .ecart{grid-column:3;grid-row:2;text-align:right}
+.mini{grid-column:1/-1;margin-top:4px}
+.plein{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){.scene{grid-template-columns:minmax(0,1fr);gap:0}.dire{padding-bottom:24px}.totem{justify-self:center}.pied{height:24px}th,td{padding:7px 3px;font-size:14px}}
 </style>
 </head>
 <body>
 <header class="bande" id="tete" data-c="gazole">
-  <div class="barre">
-    <strong>carbu-bench</strong>
-    <div class="choix" role="group" aria-label="Carburant">
-      <button id="b-gazole" data-c="gazole" aria-pressed="true">Gazole</button>
-      <button id="b-e10" data-c="e10" aria-pressed="false">SP95-E10</button>
+  <div class="scene">
+    <div class="dire">
+      <p class="marque">carbu-bench</p>
+      <h1 id="titre">Chargement…</h1>
+      <p id="resume"></p>
+      <p id="avis" hidden></p>
     </div>
-  </div>
-  <div>
-    <h1 id="titre">Chargement…</h1>
-    <p id="resume"></p>
-    <p class="avis" id="avis" hidden></p>
-    <div class="reperes" id="reperes"></div>
+    <div class="totem">
+      <div class="panneau" role="group" aria-label="Choisir le carburant">
+        <span id="moyenne">Prix moyen en France</span>
+        <button id="b-gazole" aria-pressed="true"><span><i>Gazole</i><small id="m-gazole"></small></span><b id="x-gazole">–</b></button>
+        <button id="b-e10" aria-pressed="false"><span><i>SP95-E10</i><small id="m-e10"></small></span><b id="x-e10">–</b></button>
+      </div>
+      <div class="pied"></div>
+    </div>
   </div>
 </header>
 
 <main>
 <section class="bande">
-  <h2 id="t-proba">Les chances à 7 jours</h2>
-  <div class="parts" id="parts"></div>
+  <h2>Les 7 prochains jours</h2>
+  <p class="note">Prix moyen prévu pour un litre. La barre montre les chances de chaque scénario.</p>
+  <ul class="jours" id="jours"></ul>
   <div class="legende"><span><i style="background:var(--baisse)"></i>Baisse d'au moins 1 centime</span><span><i style="background:var(--stable)"></i>Stable</span><span><i style="background:var(--hausse)"></i>Hausse d'au moins 1 centime</span></div>
-  <p class="note">Au-dessus de 60 %, nos probabilités sont trop optimistes : voir plus bas ce qui s'est vraiment passé.</p>
 </section>
 
 <section class="bande">
-  <h2>Prix moyen en France et prévision</h2>
-  <p class="note">Euros par litre, moyenne nationale. La zone claire contient le prix 8 fois sur 10 selon le modèle.</p>
+  <div class="plein">
+    <div>
+      <h2>Et pour votre plein ?</h2>
+      <p>Attendre une semaine change-t-il vraiment la note ?</p>
+      <label for="litres">Vous mettez <span id="nb-litres">50</span> litres</label>
+      <input type="range" id="litres" min="10" max="90" step="5" value="50">
+    </div>
+    <div class="prix">
+      <div><b id="cout-0"></b><span>au prix actuel</span></div>
+      <div><b id="cout-7"></b><span id="cout-date"></span></div>
+      <p id="cout-ecart"></p>
+    </div>
+  </div>
+</section>
+
+<section class="bande">
+  <h2>D'où vient le prix, où il va</h2>
+  <div class="choix" role="group" aria-label="Période"><button id="p-30">30 jours</button><button id="p-90">3 mois</button><button id="p-365">1 an</button></div>
   <div class="legende"><span><i class="l" style="background:var(--encre)"></i>Prix observé</span><span><i class="l" style="background:var(--nous)"></i>Notre prévision</span><span id="l-ch"><i class="l" style="background:var(--autre)"></i>Prévision Chiffrex</span></div>
-  <div class="graphe"><svg id="graphe" tabindex="0" role="img" aria-label="Prix observé sur 60 jours puis prévision à 7 jours. Flèches gauche et droite pour lire les valeurs."></svg><div id="bulle"></div></div>
+  <div class="graphe"><svg id="graphe" tabindex="0" role="img" aria-label="Prix observé puis prévision à 7 jours, en euros par litre. Flèches gauche et droite pour lire les valeurs."></svg><div id="bulle"></div></div>
+  <p class="note">Euros par litre. La zone claire est la fourchette où le modèle attend le prix 8 fois sur 10.</p>
   <details><summary>Voir les prévisions en tableau</summary><div class="defile"><table id="t-prev"></table></div></details>
 </section>
 
-<section class="bande"><div class="deux">
-  <div>
-    <h2>Le duel contre Chiffrex</h2>
-    <p>Chaque nuit, notre prévision est enregistrée avant celle de Chiffrex. On compare ensuite les deux, et une prévision naïve : « le prix ne bouge pas ».</p>
-    <div class="jauge"><div id="jauge"></div></div>
-    <p class="note" id="duel-etat"></p>
-    <div class="defile"><table id="t-duel"></table></div>
+<section class="bande">
+  <h2>Qui aura raison ?</h2>
+  <p id="t-match"></p>
+  <div class="match">
+    <div style="border-color:var(--nous)"><b id="d-nous"></b><span>Nous</span></div>
+    <div style="border-color:var(--autre)"><b id="d-ch"></b><span>Chiffrex</span></div>
+    <div><b>0 c</b><span>« Le prix ne bouge pas »</span></div>
   </div>
-  <div>
-    <h2>Peut-on croire ces chances ?</h2>
-    <p>Test sur 2015-2026 : ce que le modèle annonçait à 7 jours, et ce qui est arrivé.</p>
-    <div class="defile"><table id="t-fiab"></table></div>
-  </div>
-</div></section>
+  <p>Chaque nuit, notre prévision est enregistrée avant celle de Chiffrex, puis comparée au vrai prix. L'historique est public.</p>
+  <div class="jauge"><div id="jauge"></div></div>
+  <p class="note" id="duel-etat"></p>
+  <div class="defile"><table id="t-duel"></table></div>
+</section>
+
+<section class="bande">
+  <h2>Peut-on nous croire ?</h2>
+  <p>Pas aveuglément. Voici ce que le modèle annonçait à 7 jours, entre 2015 et 2026, et ce qui est vraiment arrivé. Plus il est sûr de lui, plus il exagère.</p>
+  <div class="defile"><table id="t-fiab"></table></div>
+</section>
 </main>
 
 <footer class="bande note">
-  <p>Projet personnel et expérimental, pas un conseil d'achat. Le prix de ta station peut s'écarter de la moyenne nationale.</p>
+  <p>Projet personnel et expérimental : une indication, pas une garantie. Le prix de votre station peut s'écarter de la moyenne nationale.</p>
   <p>Sources : prévisions <a href="https://www.data.gouv.fr/api/1/datasets/r/f2b868f5-feb8-4fc7-9735-a4f9632b7e98">Chiffrex</a> (CC BY, data.gouv.fr) ; prix des carburants en France (Licence Ouverte) ; cotations de l'U.S. Energy Information Administration, converties par nos soins ; taux de change de la Banque centrale européenne. Aucune de ces sources ne cautionne ce projet. <a href="https://github.com/0x3CE/carbu-bench">Code et méthode</a>.</p>
-  <p id="maj"></p>
 </footer>
 
 <script>
 {
 const DIRECT='https://raw.githubusercontent.com/0x3CE/carbu-bench/main/docs/donnees.json';
-const $=id=>document.getElementById(id), NOM={gazole:'gazole',e10:'SP95-E10'};
-let D=null, C='gazole', G=null, actif=-1;
+const $=id=>document.getElementById(id), CARB=['gazole','e10'], LE={gazole:'le gazole',e10:'le SP95-E10'}, PER=[30,90,365];
+let D=null, C='gazole', N=90, G=null, actif=-1;
 const jour=s=>{const[a,m,j]=s.split('-').map(Number);return new Date(a,m-1,j)};
-const court=s=>jour(s).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
-const long=s=>jour(s).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+const dit=(s,o)=>jour(s).toLocaleDateString('fr-FR',o);
+const court=s=>dit(s,{day:'numeric',month:'short'}), long=s=>dit(s,{weekday:'long',day:'numeric',month:'long'});
 const nb=(v,d=1)=>v.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
-const signe=(v,d=1)=>{const t=nb(Math.abs(v),d);return(Number(Math.abs(v).toFixed(d))===0?'':v<0?'−':'+')+t};
+const signe=(v,d=1)=>(Number(Math.abs(v).toFixed(d))===0?'':v<0?'−':'+')+nb(Math.abs(v),d);
 const pct=p=>Math.round(p*100)+' %';
-const el=(n,t,o={})=>{const e=document.createElement(n);if(t!=null)e.textContent=t;Object.assign(e,o);return e};
+const el=(n,t,c)=>{const e=document.createElement(n);if(t!=null)e.textContent=t;if(c)e.className=c;return e};
+const issues=x=>[['baisse',x.p_baisse],['stable',x.p_stable],['hausse',x.p_hausse]];
+const premier=x=>issues(x).reduce((a,b)=>b[1]>a[1]?b:a);
+const FLECHE={baisse:'↘',stable:'→',hausse:'↗',flou:'?'}, MOT={baisse:'Plutôt en baisse',stable:'Plutôt stable',hausse:'Plutôt en hausse',flou:'Incertain'};
 function tableau(t,tetes,lignes){
-  const h=el('tr');tetes.forEach(x=>h.append(el('th',x,{scope:'col'})));
+  const h=el('tr');tetes.forEach(x=>{const c=el('th',x);c.setAttribute('scope','col');h.append(c)});
   const b=el('tbody');lignes.forEach(l=>{const r=el('tr');l.forEach(x=>r.append(el('td',x)));b.append(r)});
   const th=el('thead');th.append(h);t.replaceChildren(th,b);
 }
+function conseil(f,vieux){
+  const[n,p]=premier(f),q=long(f.date);
+  if(vieux)return['Prévision en retard','La mise à jour de la nuit manque : pas de conseil aujourd\'hui.'];
+  if(p<.5)return['Rien ne presse',`Pas de tendance nette pour ${LE[C]} d'ici ${q} : ${pct(f.p_baisse)} de chances de baisse, ${pct(f.p_hausse)} de hausse. Faites le plein quand ça vous arrange.`];
+  const prudence=p>=.6&&n!=='stable'?' À ce niveau, le modèle est souvent trop sûr de lui.':'';
+  if(n==='stable')return['Rien ne presse',`${pct(p)} de chances que ${LE[C]} reste stable d'ici ${q}.`];
+  if(n==='hausse')return['Faites le plein sans tarder',`${pct(p)} de chances que ${LE[C]} augmente d'ici ${q}.${prudence}`];
+  return['Vous pouvez attendre',`${pct(p)} de chances que ${LE[C]} baisse d'ici ${q}.${prudence}`];
+}
 function rendre(){
-  const c=D.carburants[C], p=c.previsions, f=p[p.length-1], prix=c.historique.at(-1)[1];
+  const c=D.carburants[C],p=c.previsions,f=p.at(-1),base=c.historique.at(-1)[1];
+  const age=Math.round((new Date().setHours(0,0,0,0)-jour(D.date_prevision))/864e5),vieux=age>1;
   $('tete').dataset.c=C;
-  document.querySelectorAll('.choix button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===C));
-  const issues=[['baisse',f.p_baisse,'plutôt en baisse'],['stable',f.p_stable,'plutôt stable'],['hausse',f.p_hausse,'plutôt en hausse']];
-  const top=issues.reduce((a,b)=>b[1]>a[1]?b:a), net=top[1]>=.5;
-  const N=NOM[C][0].toUpperCase()+NOM[C].slice(1);
-  $('titre').textContent=net?`${N} : ${top[2]} d'ici une semaine`:`${N} : pas de tendance claire cette semaine`;
-  $('resume').textContent=net?`${pct(top[1])} de chances, pour le ${long(f.date)}.`
-    :`Aucun scénario ne dépasse une chance sur deux pour le ${long(f.date)}. Le plus probable : ${top[0]}, à ${pct(top[1])}.`;
-  const age=Math.round((new Date().setHours(0,0,0,0)-jour(D.date_prevision))/864e5), a=[];
+  const[t,r]=conseil(f,vieux);$('titre').textContent=t;$('resume').textContent=r;
+  const a=[];
   if(!D.officielle)a.push(`Essai du ${court(D.date_prevision)} : cette prévision ne compte pas dans le duel.`);
-  if(age>1)a.push(`Dernière prévision disponible : ${long(D.date_prevision)}.`);
+  if(vieux)a.push(`Dernière prévision : ${long(D.date_prevision)}.`);
   $('avis').hidden=!a.length;$('avis').textContent=a.join(' ');
-  $('reperes').replaceChildren(...[
-    [nb(prix,3)+' €',`le litre, moyenne du ${court(c.historique.at(-1)[0])}`],
-    [signe(f.variation_c)+' c',`prévision centrale à 7 jours, soit ${signe(f.variation_c/2,2)} € sur un plein de 50 L`],
-    [`${signe(f.bas_c,0)} à ${signe(f.haut_c,0)} c`,'fourchette, 8 chances sur 10'],
-  ].map(([v,t])=>{const d=el('div');d.append(el('b',v),el('span',t));return d}));
-  $('t-proba').textContent=`Les chances pour le ${long(f.date)}`;
-  $('parts').replaceChildren(...issues.map(([n,v])=>{
-    const d=el('div',v>=.09?pct(v):'',{className:'part '+n,tabIndex:0,title:`${n} : ${pct(v)}`});
-    d.style.cssText=`flex:${v} 1 0;background:var(--${n})`;d.setAttribute('role','img');d.setAttribute('aria-label',`${n} : ${pct(v)}`);return d}));
+  $('moyenne').textContent=`Prix moyen en France, ${dit(c.historique.at(-1)[0],{day:'numeric',month:'long'})}`;
+  for(const k of CARB){
+    const h=D.carburants[k].historique,v=h.at(-1)[1];
+    $('b-'+k).setAttribute('aria-pressed',k===C);$('x-'+k).textContent=nb(v,3);
+    $('m-'+k).textContent=h.length>30?`${signe((v-h.at(-31)[1])*100)} c en 30 jours`:'';
+  }
+  $('jours').replaceChildren(...p.map(x=>{
+    const[n,q]=premier(x),k=q<.5?'flou':n,li=el('li'),m=el('div',null,'mini');
+    issues(x).forEach(([i,v])=>{const d=el('div');d.style.cssText=`flex:${v} 1 0;background:var(--${i})`;m.append(d)});
+    m.setAttribute('role','img');m.setAttribute('aria-label',issues(x).map(([i,v])=>`${i} ${pct(v)}`).join(', '));
+    m.title=issues(x).map(([i,v])=>`${i} ${pct(v)}`).join(' · ');
+    const fl=el('span',FLECHE[k],'fleche');fl.setAttribute('aria-hidden','true');
+    li.append(el('strong',dit(x.date,{weekday:'short',day:'numeric'}),'jour'),fl,el('b',nb(base+x.variation_c/100,3)+' €'),
+      el('span',signe(x.variation_c)+' c','ecart'),el('span',k==='flou'?MOT[k]:`${MOT[k]} (${pct(q)})`,'mot'),m);return li}));
+  plein();
   $('l-ch').hidden=p.every(x=>x.chiffrex_c==null);
   tableau($('t-prev'),['Date','Prévision','8 fois sur 10','Baisse','Stable','Hausse','Chiffrex'],p.map(x=>[court(x.date),signe(x.variation_c)+' c',
     `${signe(x.bas_c)} à ${signe(x.haut_c)}`,pct(x.p_baisse),pct(x.p_stable),pct(x.p_hausse),x.chiffrex_c==null?'–':signe(x.chiffrex_c)+' c']));
+  $('t-match').textContent=`Variation annoncée pour ${LE[C]} d'ici ${long(f.date)}, en centimes par litre.`;
+  $('d-nous').textContent=signe(f.variation_c)+' c';
+  $('d-ch').textContent=f.chiffrex_c==null?'à venir':signe(f.chiffrex_c)+' c';
   const u=D.duel.carburants[C];
   $('jauge').style.width=Math.min(100,u.jours/D.duel.objectif*100)+'%';
-  $('duel-etat').textContent=u.jours?`${N} : ${u.jours} jours jugés sur ${D.duel.objectif} avant un premier verdict.`
-    :`Le duel démarre : ${D.duel.objectif} jours de prévisions à 7 jours sont nécessaires avant un premier verdict.`;
-  if(u.jours)tableau($('t-duel'),['Erreur moyenne à 7 jours','Centimes par litre'],[['Notre modèle',nb(u['ecm-v1'],2)],['Chiffrex',nb(u.chiffrex,2)],['« Le prix ne bouge pas »',nb(u.naif,2)]]);
+  $('duel-etat').textContent=u.jours>=D.duel.objectif?u.verdict:u.jours?`${u.jours} jours jugés sur ${D.duel.objectif} avant un premier verdict.`
+    :`Le match commence : premier verdict après ${D.duel.objectif} jours jugés.`;
+  if(u.jours)tableau($('t-duel'),['Erreur moyenne à 7 jours','Centimes par litre'],[['Nous',nb(u['ecm-v1'],2)],['Chiffrex',nb(u.chiffrex,2)],['« Le prix ne bouge pas »',nb(u.naif,2)]]);
   else $('t-duel').replaceChildren();
-  tableau($('t-fiab'),['Annoncé','Baisse arrivée','Hausse arrivée'],
+  tableau($('t-fiab'),['Chances annoncées','Baisse arrivée','Hausse arrivée'],
     D.fiabilite.filter(x=>x.issue==='baisse').map((x,i)=>{const h=D.fiabilite.filter(y=>y.issue==='hausse')[i];
       return['environ '+Math.round((x.annonce+h.annonce)/2)+' %',x.observe+' %',h.observe+' %']}));
-  $('maj').textContent=`Prévision du ${long(D.date_prevision)}.`;
   actif=-1;dessiner();
+}
+function plein(){
+  const c=D.carburants[C],f=c.previsions.at(-1),l=Number($('litres').value),base=c.historique.at(-1)[1],e=l*f.variation_c/100;
+  $('nb-litres').textContent=l;
+  $('cout-0').textContent=nb(l*base,2)+' €';$('cout-7').textContent=nb(l*base+e,2)+' €';
+  $('cout-date').textContent=`prévu ${long(f.date)}`;
+  $('cout-ecart').textContent=`Écart prévu : ${signe(e,2)} €. Il peut aller de ${signe(l*f.bas_c/100,2)} € à ${signe(l*f.haut_c/100,2)} €, 8 fois sur 10 selon le modèle.`;
 }
 const NS='http://www.w3.org/2000/svg';
 const s=(n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e};
 function dessiner(){
   if(!D)return;
+  PER.forEach(n=>$('p-'+n).setAttribute('aria-pressed',n===N));
   const svg=$('graphe'),L=svg.clientWidth,H=svg.clientHeight,m={g:46,d:12,h:12,b:28},c=D.carburants[C];
   const der=c.historique.at(-1),base=der[1];
-  const pts=c.historique.map(([d,v])=>({d,v}));
+  const pts=c.historique.slice(-N).map(([d,v])=>({d,v}));
   const fut=c.previsions.map(x=>({d:x.date,n:base+x.variation_c/100,b:base+x.bas_c/100,t:base+x.haut_c/100,c:x.chiffrex_c==null?null:base+x.chiffrex_c/100}));
   const t0=jour(pts[0].d),t1=jour(fut.at(-1).d);
   const v=[...pts.map(p=>p.v),...fut.flatMap(f=>[f.b,f.t,f.c??f.n])];
@@ -187,19 +269,17 @@ function dessiner(){
   const o=[];
   for(let q=y0;q<=y1+pas/2;q+=pas)o.push(s('line',{x1:m.g,x2:L-m.d,y1:Y(q),y2:Y(q),stroke:'var(--trait)'}),s('text',{x:m.g-6,y:Y(q)+4,'text-anchor':'end'},nb(q,2)));
   const k=Math.ceil(pts.length/Math.max(2,Math.floor(L/170)));
-  for(let i=0;i<pts.length-6;i+=k)o.push(s('text',{x:X(pts[i].d),y:H-8,'text-anchor':i?'middle':'start'},court(pts[i].d)));
+  for(let i=0;i<pts.length&&(!i||X(pts[i].d)<L-m.d-100);i+=k)o.push(s('text',{x:X(pts[i].d),y:H-8,'text-anchor':i?'middle':'start'},court(pts[i].d)));
   o.push(s('text',{x:L-m.d,y:H-8,'text-anchor':'end'},court(fut.at(-1).d)));
   const lig=(a,f)=>a.map((p,i)=>(i?'L':'M')+X(p.d).toFixed(1)+' '+Y(f(p)).toFixed(1)).join('');
-  const dep={d:der[0],n:base,b:base,t:base,c:base},F=[dep,...fut];
+  const F=[{d:der[0],n:base,b:base,t:base,c:base},...fut];
   o.push(s('path',{d:lig(F,p=>p.t)+lig([...F].reverse(),p=>p.b).replace('M','L')+'Z',fill:'var(--nous)','fill-opacity':.14}));
   const trait={fill:'none','stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'};
   o.push(s('path',{d:lig(pts,p=>p.v),stroke:'var(--encre)',...trait}));
-  const av=fut.every(f=>f.c!=null);
-  if(av)o.push(s('path',{d:lig(F,p=>p.c),stroke:'var(--autre)',...trait}));
-  o.push(s('path',{d:lig(F,p=>p.n),stroke:'var(--nous)',...trait}));
-  const fin=fut.at(-1);
-  if(av)o.push(s('circle',{cx:X(fin.d),cy:Y(fin.c),r:5,fill:'var(--autre)',stroke:'var(--carte)','stroke-width':2}));
-  o.push(s('circle',{cx:X(fin.d),cy:Y(fin.n),r:5,fill:'var(--nous)',stroke:'var(--carte)','stroke-width':2}));
+  const av=fut.every(f=>f.c!=null),fin=fut.at(-1);
+  const point=(y,q)=>s('circle',{cx:X(fin.d),cy:Y(y),r:5,fill:q,stroke:'var(--carte)','stroke-width':2});
+  if(av)o.push(s('path',{d:lig(F,p=>p.c),stroke:'var(--autre)',...trait}),point(fin.c,'var(--autre)'));
+  o.push(s('path',{d:lig(F,p=>p.n),stroke:'var(--nous)',...trait}),point(fin.n,'var(--nous)'));
   const vis=s('line',{y1:m.h,y2:H-m.b,stroke:'var(--axe)',visibility:'hidden'});o.push(vis);
   svg.replaceChildren(...o);
   G={L,vis,tout:[...pts.map(p=>({d:p.d,x:X(p.d),l:[['var(--encre)',p.v,'observé']]})),
@@ -207,7 +287,8 @@ function dessiner(){
   montrer(actif);
 }
 function montrer(i){
-  actif=i;const b=$('bulle');if(!G)return;
+  const b=$('bulle');if(!G)return;
+  if(i>=G.tout.length)i=-1;actif=i;
   if(i<0){b.style.visibility='hidden';G.vis.setAttribute('visibility','hidden');return}
   const p=G.tout[i];G.vis.setAttribute('x1',p.x);G.vis.setAttribute('x2',p.x);G.vis.setAttribute('visibility','visible');
   b.replaceChildren(el('div',long(p.d)),...p.l.map(([c,v,n])=>{const d=el('div'),q=el('i');q.style.background=c;d.append(q,el('b',nb(v,3)+' €'),' '+n);return d}),...(p.z?[el('div',p.z)]:[]));
@@ -218,12 +299,14 @@ const svg=$('graphe');
 svg.addEventListener('pointermove',e=>{if(!G)return;const x=e.clientX-svg.getBoundingClientRect().left;let k=0;G.tout.forEach((p,i)=>{if(Math.abs(p.x-x)<Math.abs(G.tout[k].x-x))k=i});montrer(k)});
 svg.addEventListener('pointerleave',()=>montrer(-1));svg.addEventListener('blur',()=>montrer(-1));
 svg.addEventListener('keydown',e=>{if(!G||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const n=G.tout.length;montrer(actif<0?n-1:Math.max(0,Math.min(n-1,actif+(e.key==='ArrowRight'?1:-1))))});
-document.querySelectorAll('.choix button').forEach(b=>b.addEventListener('click',()=>{C=b.dataset.c;if(D)rendre()}));
+CARB.forEach(c=>$('b-'+c).addEventListener('click',()=>{C=c;if(D)rendre()}));
+PER.forEach(n=>$('p-'+n).addEventListener('click',()=>{N=n;actif=-1;dessiner()}));
+$('litres').addEventListener('input',()=>{if(D)plein()});
 const ro=new ResizeObserver(dessiner);ro.observe(svg);
 const lire=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
 // La version du dépôt est la plus fraîche ; à défaut, celle livrée avec la page.
 lire(DIRECT).catch(()=>lire('donnees.json')).then(d=>{D=d;rendre()})
-  .catch(()=>{$('titre').textContent='Données indisponibles';$('resume').textContent='Impossible de charger la prévision. Réessaie dans quelques minutes.'});
+  .catch(()=>{$('titre').textContent='Données indisponibles';$('resume').textContent='Impossible de charger la prévision. Réessayez dans quelques minutes.'});
 }
 </script>
 </body>

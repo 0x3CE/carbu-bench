@@ -22,7 +22,7 @@ def test_fiabilite_lue_dans_le_rapport():
 def test_page_reprend_la_prevision_jugee(tmp_path):
     fabriquer(tmp_path, 20)
     prev = pd.read_csv(tmp_path / "nous/2027-01-15.csv").assign(q10_c=-2.0, q90_c=2.0)
-    jours = pd.date_range("2026-10-01", "2027-01-20")
+    jours = pd.date_range("2025-10-01", "2027-01-20")
     prix = pd.DataFrame({c: 1.8 for c in duel.JUGES}, index=jours)
     d = page.construire(prev, prix, tmp_path, True)
     g = d["carburants"]["gazole"]
@@ -30,7 +30,7 @@ def test_page_reprend_la_prevision_jugee(tmp_path):
     attendu = prev[(prev.modele == duel.JUGEE) & (prev.carburant == "gazole") & (prev.horizon == 7)]
     assert g["previsions"][-1]["variation_c"] == pytest.approx(attendu.variation_predite_c.item(), abs=0.006)
     assert g["previsions"][-1]["chiffrex_c"] is not None
-    # rien après la veille de la prévision, et 60 jours au plus
+    # rien après la veille de la prévision, et un an au plus
     assert g["historique"][-1][0] == "2027-01-14" and len(g["historique"]) == page.HISTORIQUE
     assert d["duel"]["carburants"]["gazole"]["jours"] == 20
     assert "NaN" not in json.dumps(d)

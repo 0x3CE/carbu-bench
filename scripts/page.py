@@ -26,7 +26,7 @@ import duel  # noqa: E402
 import publier  # noqa: E402
 from carbu.prix_quotidiens import lire_brut, serie_quotidienne  # noqa: E402
 
-HISTORIQUE = 60  # jours affichés
+HISTORIQUE = 365  # jours affichés au plus
 
 
 def fiabilite(chemin: Path) -> list[dict]:
