@@ -8,6 +8,8 @@ et mieux que « demain = aujourd'hui » ? Règles du duel : voir `CLAUDE.md`. Ch
 - `scripts/archive_chiffrex.py` : archive quotidienne des prévisions Chiffrex (bibliothèque standard seule).
 - `scripts/archive_prix_quotidiens.py` : horodatage des instantanés intrajournaliers des prix quotidiens (bibliothèque standard seule).
 - `carbu/prix_quotidiens.py` : chargement et contrôle des prix quotidiens, moyenne du jour connue à une heure donnée.
+- `carbu/evaluation.py` : évaluation commune à tous les modèles (variation, MAE c/L, erreur %).
+- `scripts/etape1_naif.py` → `resultats/etape1_naif.md` : erreur du naïf par horizon et par année.
 - `data/prix_quotidiens/` : `instantanes.csv` (chaque instantané et l'heure où nous l'avons vu), `revisions.csv`, `manifeste.csv` (chaque tentative, même ratée).
 - `data/chiffrex/national/` : une copie par jour, jamais écrasée. `data/chiffrex/manifeste.csv` en garde la trace.
 - `data/nous/AAAA-MM-JJ.csv` : nos prévisions, committées avant la vérité.
