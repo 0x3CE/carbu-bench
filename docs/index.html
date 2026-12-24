@@ -66,6 +66,26 @@
     </section>
   </div>
 </section>
+<section class="bande" id="quand" aria-labelledby="q-question">
+  <div class="large">
+    <div class="carte quand">
+      <div>
+        <h2 id="q-question">Quand faire <span id="q-carburant">votre plein</span> ?</h2>
+        <div class="reglages">
+          <label>Autonomie affichée (km)<input id="q-autonomie" type="number" inputmode="numeric" min="0" max="2000" placeholder="250"></label>
+          <label>Trajet par jour (km)<input id="q-km" type="number" inputmode="numeric" min="1" max="1500" placeholder="40"></label>
+          <label>Litres à mettre<input id="q-litres" type="number" inputmode="numeric" min="1" max="200" value="50"></label>
+        </div>
+        <p class="note">L'autonomie est indiquée sur votre tableau de bord. Tout est calculé sur votre appareil, rien n'est envoyé.</p>
+      </div>
+      <div class="reponse" id="q-reponse" role="status">
+        <h3 id="q-titre">Votre conseil s'affichera ici</h3>
+        <p id="q-raison">Indiquez votre autonomie et votre trajet par jour.</p>
+        <p class="note" id="q-gain"></p>
+      </div>
+    </div>
+  </div>
+</section>
 <section class="bande" id="pres" hidden>
   <div class="large">
     <div class="titre"><h2 id="pres-titre">Près de vous</h2><a id="pres-lien" href="stations.html">Voir toutes les stations</a></div>

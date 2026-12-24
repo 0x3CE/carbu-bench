@@ -6,6 +6,15 @@
 @media(min-width:900px){.heros .large{grid-template-columns:1.15fr 1fr;align-items:stretch}.accroche{grid-column:1/-1;margin-bottom:12px}}
 .passage{display:flex;flex-wrap:wrap;gap:8px 32px;color:#ffffffcc}
 .passage b{display:block;color:#fff;font-size:clamp(22px,2.6vw,28px);letter-spacing:-.02em}
+.quand{display:grid;gap:20px clamp(20px,3vw,40px)}
+@media(min-width:900px){.quand{grid-template-columns:1fr 1fr;align-items:center}}
+.quand .reglages{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));align-items:end}
+.reponse{background:#E9EFEA;border-radius:14px;padding:20px 22px}
+.reponse h3{font-size:clamp(22px,2.6vw,28px);color:var(--nuit)}
+.reponse p:last-child{margin:0}
+.reponse.attendre{background:#E1F5E9}
+.reponse.aujourdhui{background:#FBF0DD}
+.reponse .note{color:var(--encre)}
 .bande{padding:clamp(24px,3.6vw,44px) 0}
 .deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
 .prixmoyen{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 20px}

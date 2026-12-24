@@ -39,6 +39,21 @@ test('accueil : tendance, prix et changement de carburant', async () => {
   assert.equal($('apercu-lien').href, 'previsions.html#c=e10');
   verifierGraphe($('graphe'), 1000);
 });
+test('accueil : quand faire le plein', async () => {
+  const d = donnees({ p_baisse: .7, p_stable: .2, p_hausse: .1 });
+  const { $, memoire } = await ouvrir('index.html', { fetch: prevision(d) });
+  assert.match($('q-raison').textContent, /Indiquez votre autonomie/);
+  $('q-autonomie').value = '400'; $('q-km').value = '40'; await $('q-km').emettre('input');
+  assert.match($('q-titre').textContent, /^Attendez/);
+  assert.match($('q-reponse').className, /attendre/);
+  assert.equal(memoire['cb-km-jour'], '40');
+  await $('t-e10').click();
+  assert.match($('q-carburant').textContent, /SP95-E10/);
+  $('q-autonomie').value = ''; await $('q-autonomie').emettre('input');
+  assert.match($('q-titre').textContent, /s'affichera ici/);
+  const tard = await ouvrir('index.html', { fetch: prevision(donnees({}, { date_prevision: ilYA(3) })) });
+  assert.match(tard.$('q-titre').textContent, /en retard/);
+});
 test('accueil : la recherche mène aux stations, sans position précise', async () => {
   const { $ } = await ouvrir('index.html', { fetch: service({}), navigateur: position });
   await $('recherche').emettre('submit');
