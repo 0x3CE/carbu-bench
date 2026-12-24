@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Le plein, maintenant ou plus tard ?</title>
+<title>Prix des carburants : la prévision à 7 jours</title>
 <meta name="description" content="Faut-il faire le plein maintenant ou attendre ? Prévision gratuite du prix du gazole et du SP95-E10 en France, jour par jour sur 7 jours, avec les chances de baisse et de hausse.">
 <style>
 :root{color-scheme:light dark;
@@ -32,6 +32,13 @@ button{font:600 16px system-ui,sans-serif;min-height:44px;cursor:pointer}
 .dire{align-self:center;padding-bottom:clamp(32px,5vw,64px)}
 .dire p{font-size:clamp(18px,2.2vw,21px)}
 .marque{font-weight:700;margin-bottom:24px}
+.tendance{list-style:none;margin:24px 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tendance li{background:#fff8;border-radius:16px;padding:14px clamp(10px,1.6vw,18px)}
+.tendance li.un{background:#191919;color:#fff}
+.tendance i{font-style:normal;display:block;font-size:clamp(30px,5vw,48px);line-height:1}
+.tendance b{display:block;font-size:clamp(28px,4.6vw,50px);line-height:1.1;letter-spacing:-.03em;white-space:nowrap}
+.tendance span{font-size:16px;font-weight:600}
+.dire .conseil{font-weight:700}
 #avis{background:#191919;color:#fff;border-radius:8px;padding:10px 14px;font-size:15px;display:inline-block}
 .totem{display:flex;flex-direction:column;align-items:center;width:100%;max-width:380px;justify-self:end}
 .panneau{width:100%;background:#191919;color:#fff;border-radius:18px;padding:16px;box-shadow:10px 10px 0 #0002}
@@ -42,7 +49,7 @@ button{font:600 16px system-ui,sans-serif;min-height:44px;cursor:pointer}
 .panneau b{font-size:clamp(30px,4.4vw,44px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.01em}
 .panneau i{font-style:normal;display:inline-block;padding:3px 9px;border-radius:6px;color:#191919;background:#ffd21f;font-size:15px}
 #b-e10 i{background:#7ed08a}
-.panneau small{display:block;font-weight:400;font-size:13px;color:#c9c9c9;margin-top:6px}
+.panneau small{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:16px;border-top:1px solid #555;padding-top:9px}
 .pied{width:64px;height:clamp(28px,6vw,72px);background:linear-gradient(90deg,#3a3a3a 60%,#191919 60%)}
 
 .jours{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-top:24px;padding:0;list-style:none}
@@ -138,16 +145,19 @@ summary{cursor:pointer;min-height:44px;line-height:44px;color:var(--gris)}
 <header class="bande" id="tete" data-c="gazole">
   <div class="scene">
     <div class="dire">
-      <p class="marque">carbu-bench</p>
+      <p class="marque">Prévision du prix des carburants en France</p>
       <h1 id="titre">Chargement…</h1>
       <p id="resume"></p>
+      <ul class="tendance" id="tendance" aria-label="Chances de chaque scénario"></ul>
+      <p class="conseil" id="conseil" hidden></p>
+      <p><a href="#autour">Trouver une station pas chère</a></p>
       <p id="avis" hidden></p>
     </div>
     <div class="totem">
       <div class="panneau" role="group" aria-label="Choisir le carburant">
-        <span id="moyenne">Prix moyen en France</span>
-        <button id="b-gazole" aria-pressed="true"><span><i>Gazole</i><small id="m-gazole"></small></span><b id="x-gazole">–</b></button>
-        <button id="b-e10" aria-pressed="false"><span><i>SP95-E10</i><small id="m-e10"></small></span><b id="x-e10">–</b></button>
+        <span id="moyenne">Prix moyen</span>
+        <button id="b-gazole" aria-pressed="true"><span><i>Gazole</i></span><b id="x-gazole">–</b><small id="m-gazole"></small></button>
+        <button id="b-e10" aria-pressed="false"><span><i>SP95-E10</i></span><b id="x-e10">–</b><small id="m-e10"></small></button>
       </div>
       <div class="pied"></div>
     </div>
@@ -156,30 +166,20 @@ summary{cursor:pointer;min-height:44px;line-height:44px;color:var(--gris)}
 
 <main>
 <section class="bande">
-  <h2>Les moins chères autour de vous</h2>
-  <form class="chercher" id="chercher">
-    <button type="button" id="ici" class="plein-b">Autour de moi</button>
-    <div class="saisie"><input id="ville" type="search" placeholder="Ville ou code postal" aria-label="Ville ou code postal" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="idees"><ul id="idees" role="listbox" aria-label="Communes proposées" hidden></ul></div>
-    <select id="rayon" aria-label="Rayon"><option value="5">5 km</option><option value="10" selected>10 km</option><option value="20">20 km</option></select>
-    <button id="ok">Chercher</button>
-  </form>
-  <p class="note" id="st-etat" role="status">Votre position sert seulement à cette recherche et à afficher la carte de l'IGN. Elle est arrondie à 1 km environ avant d'être envoyée au service public des prix.</p>
-  <div class="lieu">
-    <div class="carte" id="carte" tabindex="0" role="group" aria-label="Carte des stations. Flèches pour se déplacer, plus et moins pour zoomer.">
-      <div id="tuiles" aria-hidden="true"></div><div id="pins"></div>
-      <div class="zoom"><button type="button" id="z-plus" aria-label="Zoomer">+</button><button type="button" id="z-moins" aria-label="Dézoomer">−</button></div>
-      <div class="fiche" id="fiche" hidden></div>
-      <a class="credit" href="https://cartes.gouv.fr" target="_blank" rel="noopener">© IGN, Plan IGN</a>
-    </div>
-    <ol class="stations" id="stations"></ol>
-  </div>
-</section>
-
-<section class="bande">
   <h2>Les 7 prochains jours</h2>
   <p class="note">Prix moyen prévu pour un litre. La barre montre les chances de chaque scénario.</p>
   <ul class="jours" id="jours"></ul>
   <div class="legende"><span><i style="background:var(--baisse)"></i>Baisse d'au moins 1 centime</span><span><i style="background:var(--stable)"></i>Stable</span><span><i style="background:var(--hausse)"></i>Hausse d'au moins 1 centime</span></div>
+</section>
+
+<section class="bande">
+  <h2>D'où vient le prix, où il va</h2>
+  <p id="evolution"></p>
+  <div class="choix" role="group" aria-label="Période"><button id="p-30">30 jours</button><button id="p-90">3 mois</button><button id="p-365">1 an</button></div>
+  <div class="legende"><span><i class="l" style="background:var(--encre)"></i>Prix observé</span><span><i class="l" style="background:var(--nous)"></i>Notre prévision</span></div>
+  <div class="graphe"><svg id="graphe" tabindex="0" role="img" aria-label="Prix observé puis prévision à 7 jours, en euros par litre. Flèches gauche et droite pour lire les valeurs."></svg><div id="bulle"></div></div>
+  <p class="note">Euros par litre. La zone claire est la fourchette où le modèle attend le prix 8 fois sur 10.</p>
+  <details><summary>Voir les prévisions en tableau</summary><div class="defile"><table id="t-prev"></table></div></details>
 </section>
 
 <section class="bande">
@@ -198,13 +198,24 @@ summary{cursor:pointer;min-height:44px;line-height:44px;color:var(--gris)}
   </div>
 </section>
 
-<section class="bande">
-  <h2>D'où vient le prix, où il va</h2>
-  <div class="choix" role="group" aria-label="Période"><button id="p-30">30 jours</button><button id="p-90">3 mois</button><button id="p-365">1 an</button></div>
-  <div class="legende"><span><i class="l" style="background:var(--encre)"></i>Prix observé</span><span><i class="l" style="background:var(--nous)"></i>Notre prévision</span></div>
-  <div class="graphe"><svg id="graphe" tabindex="0" role="img" aria-label="Prix observé puis prévision à 7 jours, en euros par litre. Flèches gauche et droite pour lire les valeurs."></svg><div id="bulle"></div></div>
-  <p class="note">Euros par litre. La zone claire est la fourchette où le modèle attend le prix 8 fois sur 10.</p>
-  <details><summary>Voir les prévisions en tableau</summary><div class="defile"><table id="t-prev"></table></div></details>
+<section class="bande" id="autour">
+  <h2>Les moins chères autour de vous</h2>
+  <form class="chercher" id="chercher">
+    <button type="button" id="ici" class="plein-b">Autour de moi</button>
+    <div class="saisie"><input id="ville" type="search" placeholder="Ville ou code postal" aria-label="Ville ou code postal" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="idees"><ul id="idees" role="listbox" aria-label="Communes proposées" hidden></ul></div>
+    <select id="rayon" aria-label="Rayon"><option value="5">5 km</option><option value="10" selected>10 km</option><option value="20">20 km</option></select>
+    <button id="ok">Chercher</button>
+  </form>
+  <p class="note" id="st-etat" role="status">Votre position sert seulement à cette recherche et à afficher la carte de l'IGN. Elle est arrondie à 1 km environ avant d'être envoyée au service public des prix.</p>
+  <div class="lieu">
+    <div class="carte" id="carte" tabindex="0" role="group" aria-label="Carte des stations. Flèches pour se déplacer, plus et moins pour zoomer.">
+      <div id="tuiles" aria-hidden="true"></div><div id="pins"></div>
+      <div class="zoom"><button type="button" id="z-plus" aria-label="Zoomer">+</button><button type="button" id="z-moins" aria-label="Dézoomer">−</button></div>
+      <div class="fiche" id="fiche" hidden></div>
+      <a class="credit" href="https://cartes.gouv.fr" target="_blank" rel="noopener">© IGN, Plan IGN</a>
+    </div>
+    <ol class="stations" id="stations"></ol>
+  </div>
 </section>
 
 <section class="bande">
@@ -241,51 +252,61 @@ const dit=(s,o)=>jour(s).toLocaleDateString('fr-FR',o);
 const court=s=>dit(s,{day:'numeric',month:'short'}), long=s=>dit(s,{weekday:'long',day:'numeric',month:'long'});
 const nb=(v,d=1)=>v.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const signe=(v,d=1)=>(Number(Math.abs(v).toFixed(d))===0?'':v<0?'−':'+')+nb(Math.abs(v),d);
-const pct=p=>Math.round(p*100)+' %';
 const el=(n,t,c)=>{const e=document.createElement(n);if(t!=null)e.textContent=t;if(c)e.className=c;return e};
 const issues=x=>[['baisse',x.p_baisse],['stable',x.p_stable],['hausse',x.p_hausse]];
+// arrondis dont la somme fait toujours 100
+const ronds=x=>{const v=issues(x).map(([n,p])=>({n,e:Math.floor(p*100),r:p*100%1}));let m=100-v.reduce((a,b)=>a+b.e,0);
+  [...v].sort((a,b)=>b.r-a.r).forEach(q=>{if(m-->0)q.e++});return Object.fromEntries(v.map(q=>[q.n,q.e+' %']))};
 const premier=x=>issues(x).reduce((a,b)=>b[1]>a[1]?b:a);
+// net : une chance sur deux ou plus ; penche : 10 points d'avance sur le sens opposé ; sinon flou
+const force=x=>{const[n,p]=premier(x);return p>=.5?'net':n!=='stable'&&Math.abs(x.p_baisse-x.p_hausse)>=.1?'penche':'flou'};
 const FLECHE={baisse:'↘',stable:'→',hausse:'↗',flou:'?'}, MOT={baisse:'Plutôt en baisse',stable:'Plutôt stable',hausse:'Plutôt en hausse',flou:'Incertain'};
 function tableau(t,tetes,lignes){
   const h=el('tr');tetes.forEach(x=>{const c=el('th',x);c.setAttribute('scope','col');h.append(c)});
   const b=el('tbody');lignes.forEach(l=>{const r=el('tr');l.forEach(x=>r.append(el('td',x)));b.append(r)});
   const th=el('thead');th.append(h);t.replaceChildren(th,b);
 }
+const VERBE={baisse:'baisser',stable:'rester stable',hausse:'augmenter'};
 function conseil(f,vieux){
-  const[n,p]=premier(f),q=long(f.date);
-  if(vieux)return['Prévision en retard','La mise à jour de la nuit manque : pas de conseil aujourd\'hui.'];
-  if(p<.5)return['Rien ne presse',`Pas de tendance nette pour ${LE[C]} d'ici ${q} : ${pct(f.p_baisse)} de chances de baisse, ${pct(f.p_hausse)} de hausse. Faites le plein quand ça vous arrange.`];
+  const[n,p]=premier(f),q=long(f.date),N=LE[C][0].toUpperCase()+LE[C].slice(1),r=ronds(f);
+  if(vieux)return['Prévision en retard','La mise à jour de la nuit manque : pas de tendance fiable aujourd\'hui.',''];
   const prudence=p>=.6&&n!=='stable'?' À ce niveau, le modèle est souvent trop sûr de lui.':'';
-  if(n==='stable')return['Rien ne presse',`${pct(p)} de chances que ${LE[C]} reste stable d'ici ${q}.`];
-  if(n==='hausse')return['Faites le plein sans tarder',`${pct(p)} de chances que ${LE[C]} augmente d'ici ${q}.${prudence}`];
-  return['Vous pouvez attendre',`${pct(p)} de chances que ${LE[C]} baisse d'ici ${q}.${prudence}`];
+  if(force(f)==='net')return[`${N} devrait ${VERBE[n]} cette semaine`,`Notre prévision d'ici ${q}.${prudence}`,
+    {baisse:'Notre conseil : vous pouvez attendre pour faire le plein.',stable:'Notre conseil : rien ne presse.',hausse:'Notre conseil : faites le plein sans tarder.'}[n]];
+  if(force(f)==='penche')return[`${N} pourrait ${VERBE[n]} cette semaine`,
+    `Notre prévision d'ici ${q}. La ${n} est le scénario le plus probable, mais elle a moins d'une chance sur deux.`,'Notre conseil : rien ne presse, la tendance est fragile.'];
+  return[`${N.slice(3)[0].toUpperCase()+N.slice(4)} : pas de tendance claire cette semaine`,`Notre prévision d'ici ${q} : le prix peut baisser comme monter.`,'Notre conseil : rien ne presse.'];
 }
 function rendre(){
   const c=D.carburants[C],p=c.previsions,f=p.at(-1),base=c.historique.at(-1)[1];
   const age=Math.round((new Date().setHours(0,0,0,0)-jour(D.date_prevision))/864e5),vieux=age>1;
   $('tete').dataset.c=C;
-  const[t,r]=conseil(f,vieux);$('titre').textContent=t;$('resume').textContent=r;
+  const[t,r,k]=conseil(f,vieux);$('titre').textContent=t;$('resume').textContent=r;$('conseil').textContent=k;$('conseil').hidden=!k;
+  const tete=premier(f)[0],parts=ronds(f);$('tendance').hidden=vieux;
+  $('tendance').replaceChildren(...issues(f).map(([n])=>{const li=el('li',null,n===tete?'un':''),i=el('i',FLECHE[n]);i.setAttribute('aria-hidden','true');
+    li.append(i,el('b',parts[n]),el('span',{baisse:'Baisse',stable:'Stable',hausse:'Hausse'}[n]));return li}));
   const a=[];
   if(!D.officielle)a.push(`Essai du ${court(D.date_prevision)} : la publication officielle démarre bientôt.`);
   if(vieux)a.push(`Dernière prévision : ${long(D.date_prevision)}.`);
   $('avis').hidden=!a.length;$('avis').textContent=a.join(' ');
-  $('moyenne').textContent=`Prix moyen en France, ${dit(c.historique.at(-1)[0],{day:'numeric',month:'long'})}`;
+  $('moyenne').textContent=`Prix moyen du ${dit(c.historique.at(-1)[0],{day:'numeric',month:'long'})}`;
   for(const k of CARB){
-    const h=D.carburants[k].historique,v=h.at(-1)[1];
+    const h=D.carburants[k].historique,v=h.at(-1)[1],w=D.carburants[k].previsions.at(-1),e=Number(w.variation_c.toFixed(1));
     $('b-'+k).setAttribute('aria-pressed',k===C);$('x-'+k).textContent=nb(v,3);
-    $('m-'+k).textContent=h.length>30?`${signe((v-h.at(-31)[1])*100)} c en 30 jours`:'';
+$('m-'+k).replaceChildren(el('span','Prévu dans 7 jours'),el('span',`${nb(v+w.variation_c/100,3)} ${e<0?'↘':e>0?'↗':'→'}`));
   }
   $('jours').replaceChildren(...p.map(x=>{
-    const[n,q]=premier(x),k=q<.5?'flou':n,li=el('li'),m=el('div',null,'mini');
+    const[n]=premier(x),fo=force(x),k=fo==='flou'?'flou':n,li=el('li'),m=el('div',null,'mini');
     issues(x).forEach(([i,v])=>{const d=el('div');d.style.cssText=`flex:${v} 1 0;background:var(--${i})`;m.append(d)});
-    m.setAttribute('role','img');m.setAttribute('aria-label',issues(x).map(([i,v])=>`${i} ${pct(v)}`).join(', '));
-    m.title=issues(x).map(([i,v])=>`${i} ${pct(v)}`).join(' · ');
+    m.setAttribute('role','img');m.setAttribute('aria-label',Object.entries(ronds(x)).map(([i,v])=>`${i} ${v}`).join(', '));
+    m.title=Object.entries(ronds(x)).map(([i,v])=>`${i} ${v}`).join(' · ');
     const fl=el('span',FLECHE[k],'fleche');fl.setAttribute('aria-hidden','true');
     li.append(el('strong',dit(x.date,{weekday:'short',day:'numeric'}),'jour'),fl,el('b',nb(base+x.variation_c/100,3)+' €'),
-      el('span',signe(x.variation_c)+' c','ecart'),el('span',k==='flou'?MOT[k]:`${MOT[k]} (${pct(q)})`,'mot'),m);return li}));
+      el('span',signe(x.variation_c)+' c','ecart'),el('span',k==='flou'?MOT[k]:`${fo==='penche'?'Peut-être en '+n:MOT[k]} (${ronds(x)[n]})`,'mot'),m);return li}));
   plein();
+  const h=c.historique;$('evolution').textContent=h.length>30?`En 30 jours, ${LE[C]} a varié de ${signe((base-h.at(-31)[1])*100)} c par litre.`:'';
   tableau($('t-prev'),['Date','Prévision','8 fois sur 10','Baisse','Stable','Hausse'],p.map(x=>[court(x.date),signe(x.variation_c)+' c',
-    `${signe(x.bas_c)} à ${signe(x.haut_c)}`,pct(x.p_baisse),pct(x.p_stable),pct(x.p_hausse)]));
+    `${signe(x.bas_c)} à ${signe(x.haut_c)}`,...Object.values(ronds(x))]));
   const u=D.suivi[C];
   $('suivi').textContent=u.jours?`Depuis le lancement, ${u.jours} prévision${u.jours>1?'s':''} à 7 jours vérifiée${u.jours>1?'s':''} pour ${LE[C]} : ${nb(u.erreur,1)} c d'erreur moyenne par litre.`
     :'Depuis le lancement, aucune prévision à 7 jours n\'est encore arrivée à échéance. Les résultats s\'afficheront ici.';
