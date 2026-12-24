@@ -106,7 +106,10 @@ dialog::backdrop{background:#000a}
 #a-fermer{float:right;width:44px;border:0;background:none;color:inherit;font-size:28px;line-height:1}
 #qr{background:#fff;border-radius:12px;margin:18px auto 12px;width:min(260px,100%)}
 #qr svg{height:auto;aspect-ratio:1}
-#a-lien{display:flex;align-items:center;min-height:44px;font-weight:600}
+.liens{margin-top:0}
+.liens a{display:flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--axe);border-radius:99px;font-weight:600;text-decoration:none}
+.ici-meme{margin-bottom:8px}
+@media(pointer:coarse) and (max-width:680px){.scan,.ici-meme{display:none}.liens{display:grid;margin-top:16px}.liens a{justify-content:center;min-height:56px;font-size:18px}}
 .choix{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .choix button{border:1px solid var(--axe);border-radius:99px;background:none;color:var(--encre);padding:0 18px}
 .choix button[aria-pressed=true]{background:var(--encre);color:var(--carte)}
@@ -221,10 +224,10 @@ summary{cursor:pointer;min-height:44px;line-height:44px;color:var(--gris)}
   <button type="button" id="a-fermer" aria-label="Fermer">×</button>
   <h2 id="a-titre">Y aller</h2>
   <p id="a-adresse"></p>
-  <div class="choix" role="group" aria-label="Application"><button type="button" id="a-google">Google Maps</button><button type="button" id="a-waze">Waze</button><button type="button" id="a-plans">Plans (iPhone)</button></div>
-  <div id="qr"></div>
-  <p class="note">Scannez avec l'appareil photo du téléphone : l'itinéraire s'ouvre dessus.</p>
-  <a id="a-lien" target="_blank" rel="noopener noreferrer">Ouvrir sur cet appareil</a>
+  <div class="scan"><div id="qr"></div>
+  <p class="note">Scannez avec l'appareil photo : vous choisirez Plans, Google Maps ou Waze sur le téléphone.</p></div>
+  <p class="ici-meme">Ou ouvrir sur cet appareil :</p>
+  <div class="choix liens"><a id="a-plans" target="_blank" rel="noopener noreferrer">Plans</a><a id="a-google" target="_blank" rel="noopener noreferrer">Google Maps</a><a id="a-waze" target="_blank" rel="noopener noreferrer">Waze</a></div>
 </dialog>
 
 <script>
@@ -410,19 +413,17 @@ function glisser(dx,dy){const[x,y]=monde(K,K.z);Object.assign(K,terre(x-dx,y-dy,
   const rc=new ResizeObserver(carte);rc.observe(boite);
 }
 
-// --- « Y aller » : lien et QR code, fabriqué ici sans rien envoyer
-const APPLIS={google:g=>`https://www.google.com/maps/dir/?api=1&destination=${g}`,waze:g=>`https://waze.com/ul?ll=${g}&navigate=yes`,plans:g=>`https://maps.apple.com/?daddr=${g}`};
-let appli='google',but=null;
-try{const a=localStorage.getItem('appli');if(Object.hasOwn(APPLIS,a))appli=a}catch{}
-function aller(s){but=s;$('a-adresse').textContent=`${rue(s)}, ${s.cp??''} ${s.ville??''}`;lien();$('aller').showModal()}
-function lien(){
-  const u=APPLIS[appli](`${Number(but.geom.lat)},${Number(but.geom.lon)}`),m=qr(u),n=m.length;
-  for(const a in APPLIS)$('a-'+a).setAttribute('aria-pressed',a===appli);
-  $('a-lien').href=u;
+// --- « Y aller » : liens directs, et QR code vers y.html où l'appli se choisit sur le téléphone
+const APPLIS={plans:g=>`https://maps.apple.com/?daddr=${g}`,google:g=>`https://www.google.com/maps/dir/?api=1&destination=${g}`,waze:g=>`https://waze.com/ul?ll=${g}&navigate=yes`};
+$('a-plans').hidden=/Android|Windows|Linux/i.test(navigator.userAgent);
+function aller(but){
+  const g=`${Number(but.geom.lat)},${Number(but.geom.lon)}`,m=qr(new URL('y.html#'+g,location.href).href),n=m.length;
+  $('a-adresse').textContent=`${rue(but)}, ${but.cp??''} ${but.ville??''}`;
+  for(const a in APPLIS)$('a-'+a).href=APPLIS[a](g);
   const v=s('svg',{viewBox:`-4 -4 ${n+8} ${n+8}`,role:'img','aria-label':"QR code de l'itinéraire",'shape-rendering':'crispEdges'});
   v.append(s('path',{d:m.flatMap((l,y)=>l.flatMap((c,x)=>c?[`M${x} ${y}h1v1h-1z`]:[])).join(''),fill:'#000'}));$('qr').replaceChildren(v);
+  $('aller').showModal();
 }
-for(const a in APPLIS)$('a-'+a).addEventListener('click',()=>{appli=a;try{localStorage.setItem('appli',a)}catch{}lien()});
 $('a-fermer').addEventListener('click',()=>$('aller').close());
 $('aller').addEventListener('click',e=>{if(e.target===$('aller'))$('aller').close()});
 /*QR*/
