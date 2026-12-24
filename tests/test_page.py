@@ -13,16 +13,16 @@ from test_duel import fabriquer  # noqa: E402
 
 
 def test_fiabilite_lue_dans_le_rapport():
-    f = page.fiabilite(page.RACINE / "resultats" / "etape3_probas.md")
+    f = page.fiabilite(page.RACINE / "resultats" / "etape4_melange.md")
     assert {x["issue"] for x in f} == {"baisse", "stable", "hausse"}
     n = {i: sum(x["issue"] == i for x in f) for i in ("baisse", "hausse")}
     assert n["baisse"] == n["hausse"] > 0  # la page les met côte à côte
 
 
 def test_precision_identique_au_rapport():
-    p = page.precision(page.RACINE / "resultats" / "etape2_ecm.csv")
-    assert p["gazole"][-1] == {"h": 7, "modele": 1.96, "naif": 2.01}
-    assert p["e10"][-1] == {"h": 7, "modele": 1.50, "naif": 1.56}
+    p = page.precision(page.RACINE / "resultats" / "etape4_melange.csv")
+    assert p["gazole"][-1] == {"h": 7, "modele": 1.85, "naif": 2.01}
+    assert p["e10"][-1] == {"h": 7, "modele": 1.41, "naif": 1.56}
     assert [x["h"] for x in p["e10"]] == list(range(1, 8))
 
 

@@ -2,6 +2,7 @@
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 import numpy as np
 import pandas as pd
@@ -25,12 +26,32 @@ def donnees():
 
 
 @pytest.fixture(scope="module")
-def reference(donnees):
+def reference(donnees, melange_rapide):
     return publier.prevision_du_jour(*donnees, J)
 
 
+@pytest.fixture(scope="module", autouse=True)
+def melange_rapide():
+    """Le vrai calcul du mélange est testé dans test_experts.py ; ici, une réponse immédiate."""
+    fixe = {"variation_predite_c": .5, "p_baisse": .2, "p_stable": .4, "p_hausse": .4, "q10_c": -1., "q90_c": 2.}
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(publier.experts, "prevoir_jour", lambda series, gros, j, h: {c: fixe for c in publier.PRODUIT})
+        yield
+
+
+def test_urls_eia_couvrent_tout_sans_trou(monkeypatch):
+    monkeypatch.delenv("MARCHES_URL_EIA", raising=False)
+    monkeypatch.setattr(publier.am, "CLE_EIA", "test")
+    bornes = [parse_qs(urlparse(u).query) for u in publier.urls_eia()]
+    assert "end" not in bornes[0]
+    assert all(b["start"] == s["end"] for b, s in zip(bornes, bornes[1:]))
+    debut = pd.Timestamp(bornes[-1]["start"][0])
+    assert (pd.Timestamp.now() - debut).days >= publier.experts.HISTORIQUE
+    assert 3 * publier.TRANCHE_EIA * 5 / 7 < 5000
+
+
 def test_complet_et_coherent(reference):
-    assert len(reference) == 3 * 2 * 7
+    assert len(reference) == 4 * 2 * 7
     np.testing.assert_allclose(reference[["p_baisse", "p_stable", "p_hausse"]].sum(axis=1), 1)
     assert (reference.q10_c < reference.q90_c).all()
     assert (reference.pompe_au == "2025-06-09").all() and (reference.gros_au == "2025-06-06").all()
@@ -69,7 +90,7 @@ def test_publication_unique_et_avant_5h(donnees, tmp_path, monkeypatch):
     assert publier.main(["--essai"]) == 0 and not fichier.exists()
     assert publier.main([]) == 0
     contenu = fichier.read_bytes()
-    assert len(pd.read_csv(fichier)) == 42
+    assert len(pd.read_csv(fichier)) == 56
     monkeypatch.setattr(publier, "charger", lambda local: pytest.fail("ne doit pas recalculer"))
     assert publier.main([]) == 0 and fichier.read_bytes() == contenu
 

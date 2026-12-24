@@ -30,14 +30,14 @@ HISTORIQUE = 365  # jours affichés au plus
 
 
 def fiabilite(chemin: Path) -> list[dict]:
-    """Lignes « annoncé contre observé » de resultats/etape3_probas.md."""
+    """Lignes « annoncé contre observé » de resultats/etape4_melange.md."""
     motif = r"\| (baisse|stable|hausse) \| (\d+)-(\d+) % \| (\d+) % \| (\d+) % \| (\d+) \|"
     return [{"issue": i, "annonce": int(a), "observe": int(o), "n": int(n)}
             for i, _, _, a, o, n in re.findall(motif, chemin.read_text(encoding="utf-8"))]
 
 
 def precision(chemin: Path) -> dict:
-    """MAE (c/L) du modèle et du « prix inchangé » par horizon, toutes années de resultats/etape2_ecm.csv."""
+    """MAE (c/L) du modèle et du « prix inchangé » par horizon, toutes années de resultats/etape4_melange.csv."""
     d = pd.read_csv(chemin)
     d["modele"], d["naif"] = d["mae_modele_c"] * d["n"], d["mae_naif_c"] * d["n"]
     s = d.groupby(["carburant", "horizon"])[["modele", "naif", "n"]].sum()
@@ -63,8 +63,8 @@ def construire(prev: pd.DataFrame, prix: pd.DataFrame, donnees: Path, officielle
     j = pd.Timestamp(prev["date_prevision"].iloc[0])
     sortie = {"genere_le_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
               "date_prevision": f"{j:%Y-%m-%d}", "officielle": officielle, "carburants": {},
-              "suivi": suivi(donnees), "fiabilite": fiabilite(RACINE / "resultats" / "etape3_probas.md"),
-              "precision": precision(RACINE / "resultats" / "etape2_ecm.csv")}
+              "suivi": suivi(donnees), "fiabilite": fiabilite(RACINE / "resultats" / "etape4_melange.md"),
+              "precision": precision(RACINE / "resultats" / "etape4_melange.csv")}
     for c in duel.JUGES:
         passe = prix[c].dropna()[:j - pd.Timedelta(days=1)].tail(HISTORIQUE)
         p = prev[(prev.carburant == c) & (prev.modele == duel.JUGEE)].sort_values("horizon")

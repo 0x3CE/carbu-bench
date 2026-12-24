@@ -25,7 +25,7 @@ export const CONFIANCE = { net: 'Tendance marquée', penche: 'Tendance fragile',
 export function conseil(f, carburant, retard) {
   const [n, p] = premier(f), q = long(f.date), { le, nom } = CARBURANTS[carburant], N = majuscule(le);
   if (retard) return { titre: 'Prévision en retard', resume: "La mise à jour de la nuit manque : pas de tendance fiable aujourd'hui.", conseil: '' };
-  const prudence = p >= .6 && n !== 'stable' ? ' À ce niveau, le modèle est souvent trop sûr de lui.' : '';
+  const prudence = p >= .6 && n === 'hausse' ? ' À ce niveau, le modèle est un peu trop sûr de lui pour les hausses.' : '';
   if (force(f) === 'net') return {
     titre: `${N} devrait ${VERBE[n]} cette semaine`, resume: `Notre prévision d'ici ${q}.${prudence}`,
     conseil: { baisse: "Vous pouvez attendre pour faire le plein.", stable: 'Rien ne presse pour faire le plein.', hausse: 'Faites le plein sans tarder.' }[n] };

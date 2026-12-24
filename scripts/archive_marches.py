@@ -43,13 +43,15 @@ SERIES_EIA = [
 ]
 
 
-def url_eia(jours: int = FENETRE_JOURS) -> str:
-    """URL de l'API v2, limitée aux derniers jours. Vide si la clé manque."""
+def url_eia(jours: int = FENETRE_JOURS, jusqua: int = 0) -> str:
+    """URL de l'API v2, de J−jours à J−jusqua (5000 valeurs au plus par appel). Vide si la clé manque."""
     if not CLE_EIA:
         return ""
     debut = (datetime.now(timezone.utc) - timedelta(days=jours)).strftime("%Y-%m-%d")
     params = [("api_key", CLE_EIA), ("frequency", "daily"), ("data[0]", "value"), ("start", debut),
               ("sort[0][column]", "period"), ("sort[0][direction]", "asc"), ("length", "5000")]
+    if jusqua:
+        params.append(("end", (datetime.now(timezone.utc) - timedelta(days=jusqua)).strftime("%Y-%m-%d")))
     params += [("facets[series][]", s) for s in SERIES_EIA]
     return "https://api.eia.gov/v2/petroleum/pri/spt/data/?" + urllib.parse.urlencode(params)
 

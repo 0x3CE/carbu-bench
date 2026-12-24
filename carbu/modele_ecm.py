@@ -36,7 +36,7 @@ class Reglage:
 
 # Versions publiées. Une version ne change jamais : une amélioration prend un nouveau nom.
 VERSIONS = {
-    "ecm-v1": Reglage(730, "absolue", "complet"),        # la seule jugée pour la victoire
+    "ecm-v1": Reglage(730, "absolue", "complet"),
     "ecm-sym-v1": Reglage(730, "absolue", "symetrique"),
     "sans-gros-v1": Reglage(730, "absolue", "sans_gros"),
 }

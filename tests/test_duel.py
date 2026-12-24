@@ -8,7 +8,6 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import duel  # noqa: E402
-from carbu.modele_ecm import VERSIONS  # noqa: E402
 
 
 def fabriquer(tmp, n, erreur_nous=0.2, erreur_chiffrex=1.0, sans_nous=()):
@@ -26,7 +25,7 @@ def fabriquer(tmp, n, erreur_nous=0.2, erreur_chiffrex=1.0, sans_nous=()):
                 cible = f"{j + pd.Timedelta(days=h):%Y-%m-%d}"
                 lc.append([f"{j:%Y-%m-%d}", cible, c, p[i] / 100,
                            (p[i] + vrai + alea.normal(0, erreur_chiffrex)) / 100, 0, "high", h])
-                for v in VERSIONS:
+                for v in duel.MODELES:
                     ln.append([f"{j:%Y-%m-%d}", f"{j:%Y-%m-%d}T03:12:00+00:00", v, c, h, cible,
                                vrai + alea.normal(0, erreur_nous), .3, .4, .3])
         pd.DataFrame(lc, columns=["date_calcul", "date_cible", "type_carburant", "prix_actuel", "prix_predit",
@@ -52,7 +51,7 @@ def j7(e):
 def test_mesure_les_bonnes_erreurs(tmp_path):
     e, _, _ = charger(fabriquer(tmp_path, 60, erreur_nous=0, erreur_chiffrex=1))
     assert e.abs_naif.equals(e.variation_realisee_c.abs())
-    assert e["abs_ecm-v1"].max() < 1e-9
+    assert e["abs_" + duel.JUGEE].max() < 1e-9
     assert e.abs_chiffrex.mean() == pytest.approx(0.8, abs=0.1)  # E|N(0,1)|
     assert j7(e).origine.nunique() == 60
 

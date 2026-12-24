@@ -23,10 +23,12 @@ import carbu  # noqa: E402,F401  (avant NumPy)
 import pandas as pd  # noqa: E402
 
 from carbu.evaluation import diebold_mariano  # noqa: E402
+from carbu.experts import VERSION  # noqa: E402
 from carbu.modele_ecm import VERSIONS  # noqa: E402
 from carbu.probabilites import rps  # noqa: E402
 
-JUGEE = "ecm-v1"
+JUGEE = VERSION  # melange-v1
+MODELES = [JUGEE, *VERSIONS]
 JUGES = ["gazole", "e10"]
 PROVISOIRE, DEFINITIF = 12 * 7, 26 * 7  # jours comparés
 CLE = ["origine", "carburant", "horizon"]
@@ -65,7 +67,7 @@ def comparer(chiffrex: pd.DataFrame, prix: pd.Series, nous: pd.DataFrame) -> pd.
     e = e.join(prix.rename("arrivee").rename_axis(["cible", "carburant"]), on=["cible", "carburant"])
     e["naif"] = 0.0
     e["variation_realisee_c"] = e["arrivee"] - e["depart"]
-    noms = ["naif", "chiffrex", *[v for v in VERSIONS if v in e]]
+    noms = ["naif", "chiffrex", *[v for v in MODELES if v in e]]
     e = e.dropna(subset=["variation_realisee_c", *noms]).copy()
     for nom in noms:
         e["abs_" + nom] = (e["variation_realisee_c"] - e[nom]).abs()
