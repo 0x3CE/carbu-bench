@@ -28,10 +28,13 @@ from pathlib import Path
 DEST = Path(os.environ.get("MARCHES_DEST", "data/marches"))
 FENETRE_JOURS = int(os.environ.get("MARCHES_FENETRE_JOURS", "30"))
 ESSAIS = int(os.environ.get("MARCHES_ESSAIS", "3"))
+# FRED : on ne demande que la fenêtre utile (cosd = date de début), pas 40 ans d'historique
+DEBUT_FRED = (datetime.now(timezone.utc) - timedelta(days=FENETRE_JOURS)).strftime("%Y-%m-%d")
 SOURCES = {
     "fred": os.environ.get(
         "MARCHES_URL_FRED",
-        "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU,DDFUELNYH,DGASNYH"),
+        "https://fred.stlouisfed.org/graph/fredgraph.csv"
+        f"?id=DCOILBRENTEU,DDFUELNYH,DGASNYH&cosd={DEBUT_FRED}"),
     "bce": os.environ.get(
         "MARCHES_URL_BCE",
         "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?format=csvdata"),
@@ -107,15 +110,18 @@ def ajouter(chemin: Path, entete: list[str], lignes: list[dict]) -> None:
         w.writerows(lignes)
 
 
-def relever(source: str, url: str, maintenant: datetime, deja_vus: dict) -> tuple[bool, list, list, dict]:
-    horodatage = maintenant.isoformat(timespec="seconds")
-    trace = {"tentative_utc": horodatage, "source": source, "octets": "", "sha256": "",
+def relever(source: str, url: str, deja_vus: dict) -> tuple[bool, list, list, dict]:
+    tentative = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    trace = {"tentative_utc": tentative, "source": source, "octets": "", "sha256": "",
              "derniere_date": "", "nouveaux": 0, "revises": 0, "detail": ""}
     try:
         brut = telecharger(url)
     except OSError as err:
         print(f"{source} : TÉLÉCHARGEMENT IMPOSSIBLE : {err}", file=sys.stderr)
         return False, [], [], {**trace, "statut": "echec_telechargement", "detail": str(err)[:200]}
+    # Heure prise APRÈS la réception : une valeur ne doit jamais être datée trop tôt
+    maintenant = datetime.now(timezone.utc)
+    horodatage = maintenant.isoformat(timespec="seconds")
     sha = hashlib.sha256(brut).hexdigest()
     trace.update(octets=len(brut), sha256=sha)
     try:
@@ -149,7 +155,6 @@ def relever(source: str, url: str, maintenant: datetime, deja_vus: dict) -> tupl
 
 
 def main() -> int:
-    maintenant = datetime.now(timezone.utc)
     deja_vus = {(o["source"], o["serie"], o["date_valeur"]): o["valeur"]
                 for o in lire_csv(DEST / "observations.csv")}
     # Une révision devient la valeur de référence pour les passages suivants
@@ -158,7 +163,7 @@ def main() -> int:
 
     tout_ok = True
     for source, url in SOURCES.items():
-        ok, nouveaux, revisions, trace = relever(source, url, maintenant, deja_vus)
+        ok, nouveaux, revisions, trace = relever(source, url, deja_vus)
         tout_ok &= ok
         ajouter(DEST / "observations.csv", OBSERVATIONS, nouveaux)
         ajouter(DEST / "revisions.csv", REVISIONS, revisions)

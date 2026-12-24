@@ -112,6 +112,9 @@ def main() -> int:
         print(f"TÉLÉCHARGEMENT IMPOSSIBLE : {err}", file=sys.stderr)
         return 1
 
+    # Heure prise APRÈS la réception : un instantané ne doit jamais être daté trop tôt
+    maintenant = datetime.now(timezone.utc)
+    horodatage = maintenant.isoformat(timespec="seconds")
     sha = hashlib.sha256(brut).hexdigest()
     trace.update(octets=len(brut), sha256=sha)
     try:
