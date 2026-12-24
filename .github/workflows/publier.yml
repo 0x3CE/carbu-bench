@@ -1,9 +1,8 @@
 name: publier
 on:
-  schedule:                  # trois chances avant la limite de 05:00 UTC ; la première qui réussit suffit
-    - cron: "12 2 * * *"
-    - cron: "12 3 * * *"
-    - cron: "2 4 * * *"
+  schedule:                  # sept chances avant la limite de 05:00 UTC ; la première qui réussit suffit
+    - cron: "12,42 2,3 * * *"
+    - cron: "2,17,32 4 * * *"
   workflow_dispatch:         # à la main : simple essai, rien n'est enregistré
 permissions:
   contents: write
@@ -28,12 +27,15 @@ jobs:
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
           ESSAI: ${{ github.event_name == 'workflow_dispatch' && '--essai' || '' }}
         run: python scripts/publier.py $ESSAI
+      - name: Mettre à jour le tableau du duel
+        continue-on-error: true      # un souci d'affichage ne doit pas bloquer la prévision
+        run: python scripts/duel.py
       - name: Committer
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/nous
+          git add data/nous resultats/duel.md
           git diff --cached --quiet && exit 0
-          git commit -m "Prévision du $(date -u +%Y-%m-%d)"
+          git commit -m "Prévision et duel du $(date -u +%Y-%m-%d)"
           git pull --rebase
           git push
