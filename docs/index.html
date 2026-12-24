@@ -71,13 +71,37 @@ input[type=range]{width:100%;height:44px;accent-color:var(--nous)}
 .chercher button{font-weight:600}
 .chercher .plein-b{background:var(--encre);color:var(--carte);border-color:var(--encre)}
 .chercher input{flex:1 1 200px}
-.stations{list-style:none;padding:0}
-.stations li{display:grid;grid-template-columns:7.5rem minmax(0,1fr) auto;gap:4px 20px;align-items:center;padding:14px 0;border-top:1px solid var(--trait)}
-.stations b{font-size:26px;letter-spacing:-.01em}
-.stations li:first-child b{font-size:34px}
-.stations span{display:block;font-size:15px;color:var(--gris)}
-.stations a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
-@media(max-width:560px){.stations li{grid-template-columns:minmax(0,1fr) auto}.stations li>div{grid-column:1/-1;grid-row:2}}
+.lieu{display:grid;gap:12px 32px;margin-top:16px}
+@media(min-width:900px){.lieu:has(li){grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+.carte{position:relative;isolation:isolate;overflow:hidden;height:min(560px,64vh);border-radius:14px;background:light-dark(#e6e9e4,#c9ccc7);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#tuiles img{position:absolute;width:256px;height:256px;max-width:none;pointer-events:none}
+#pins button{position:absolute;transform:translate(-50%,-50%);border:0;padding:0;min-height:0;color:#fff}
+#pins .prixp{transform:translate(-50%,-100%);background:#191919;font-size:15px;padding:7px 11px;border-radius:9px;box-shadow:0 0 0 2px #fff,0 2px 6px #0006}
+#pins .prixp::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#191919}
+#pins .prixp.un{background:#ffd21f;color:#191919;font-size:18px}
+#pins .prixp.un::after{border-top-color:#ffd21f}
+#pins .prixp.vu{box-shadow:0 0 0 4px #257de0,0 2px 6px #0006}
+#pins .point{width:28px;height:28px;background:radial-gradient(circle,#191919 5px,#fff 5.5px 7px,transparent 7.5px)}
+#pins i{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#257de0;border:4px solid #fff;box-shadow:0 1px 5px #0008}
+.zoom{position:absolute;top:12px;right:12px;display:grid;gap:6px;z-index:200}
+.zoom button{width:44px;border:0;border-radius:10px;background:#fff;color:#191919;font-size:24px;box-shadow:0 1px 5px #0005}
+.credit{position:absolute;right:0;bottom:0;background:#fffc;color:#191919;font-size:13px;padding:2px 8px;border-radius:8px 0 0;z-index:150}
+.fiche{position:absolute;left:12px;right:12px;bottom:30px;max-width:420px;background:var(--carte);border-radius:12px;padding:14px 16px;box-shadow:0 4px 20px #0005;z-index:200;cursor:auto}
+.fiche b{font-size:28px;letter-spacing:-.01em}
+.fiche span,.stations span{display:block;font-size:15px;color:var(--gris)}
+.stations{list-style:none;padding:0;margin:0}
+.stations li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--trait)}
+.stations li>div{grid-column:1/-1}
+.stations .voir{border:0;background:none;color:inherit;padding:0;text-align:left;font-size:24px}
+.stations li:first-child .voir{font-size:32px}
+.y{border:0;border-radius:10px;background:#1b64be;color:#fff;padding:0 16px}
+@media(max-width:680px){.carte{height:52vh}}
+dialog{border:0;border-radius:18px;padding:24px;width:min(400px,calc(100vw - 32px));background:var(--carte);color:var(--encre)}
+dialog::backdrop{background:#000a}
+#a-fermer{float:right;width:44px;border:0;background:none;color:inherit;font-size:28px;line-height:1}
+#qr{background:#fff;border-radius:12px;margin:18px auto 12px;width:min(260px,100%)}
+#qr svg{height:auto;aspect-ratio:1}
+#a-lien{display:flex;align-items:center;min-height:44px;font-weight:600}
 .choix{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .choix button{border:1px solid var(--axe);border-radius:99px;background:none;color:var(--encre);padding:0 18px}
 .choix button[aria-pressed=true]{background:var(--encre);color:var(--carte)}
@@ -131,8 +155,16 @@ summary{cursor:pointer;min-height:44px;line-height:44px;color:var(--gris)}
     <select id="rayon" aria-label="Rayon"><option value="5">5 km</option><option value="10" selected>10 km</option><option value="20">20 km</option></select>
     <button id="ok">Chercher</button>
   </form>
-  <p class="note" id="st-etat" role="status">Votre position sert seulement à cette recherche. Elle est arrondie à 1 km environ avant d'être envoyée au service public des prix.</p>
-  <ol class="stations" id="stations"></ol>
+  <p class="note" id="st-etat" role="status">Votre position sert seulement à cette recherche et à afficher la carte de l'IGN. Elle est arrondie à 1 km environ avant d'être envoyée au service public des prix.</p>
+  <div class="lieu">
+    <div class="carte" id="carte" tabindex="0" role="group" aria-label="Carte des stations. Flèches pour se déplacer, plus et moins pour zoomer.">
+      <div id="tuiles" aria-hidden="true"></div><div id="pins"></div>
+      <div class="zoom"><button type="button" id="z-plus" aria-label="Zoomer">+</button><button type="button" id="z-moins" aria-label="Dézoomer">−</button></div>
+      <div class="fiche" id="fiche" hidden></div>
+      <a class="credit" href="https://cartes.gouv.fr" target="_blank" rel="noopener">© IGN, Plan IGN</a>
+    </div>
+    <ol class="stations" id="stations"></ol>
+  </div>
 </section>
 
 <section class="bande">
@@ -177,8 +209,18 @@ summary{cursor:pointer;min-height:44px;line-height:44px;color:var(--gris)}
 
 <footer class="bande note">
   <p>Projet personnel et expérimental : une indication, pas une garantie. Le prix de votre station peut s'écarter de la moyenne nationale.</p>
-  <p>Sources : prix par station, DGCCRF, flux instantané (Licence Ouverte) ; communes, geo.api.gouv.fr ; prix moyens quotidiens, agrégés par Chiffrex (Licence Ouverte) ; cotations de l'U.S. Energy Information Administration, converties par nos soins ; taux de change de la Banque centrale européenne. Aucune de ces sources ne cautionne ce projet. <a href="https://github.com/0x3CE/carbu-bench">Code et méthode</a>.</p>
+  <p>Sources : prix par station, DGCCRF, flux instantané (Licence Ouverte) ; communes, geo.api.gouv.fr ; fond de carte, Plan IGN ; prix moyens quotidiens, agrégés par Chiffrex (Licence Ouverte) ; cotations de l'U.S. Energy Information Administration, converties par nos soins ; taux de change de la Banque centrale européenne. Aucune de ces sources ne cautionne ce projet. <a href="https://github.com/0x3CE/carbu-bench">Code et méthode</a>.</p>
 </footer>
+
+<dialog id="aller" aria-labelledby="a-titre">
+  <button type="button" id="a-fermer" aria-label="Fermer">×</button>
+  <h2 id="a-titre">Y aller</h2>
+  <p id="a-adresse"></p>
+  <div class="choix" role="group" aria-label="Application"><button type="button" id="a-google">Google Maps</button><button type="button" id="a-waze">Waze</button><button type="button" id="a-plans">Plans (iPhone)</button></div>
+  <div id="qr"></div>
+  <p class="note">Scannez avec l'appareil photo du téléphone : l'itinéraire s'ouvre dessus.</p>
+  <a id="a-lien" target="_blank" rel="noopener noreferrer">Ouvrir sur cet appareil</a>
+</dialog>
 
 <script>
 {
@@ -267,22 +309,163 @@ async function stations(){
   if(n!==essai)return;
   // un prix de plus de 7 jours n'est pas fiable. Les dates sont celles de la station, lues sans conversion.
   const lim=new Date();lim.setHours(0,0,0,0);lim.setDate(lim.getDate()-7);
-  const l=d.results.filter(s=>s.geom&&!s[c+'_rupture_type']&&s[c+'_maj']&&jour(s[c+'_maj'].slice(0,10))>=lim)
-    .map(s=>({...s,p:s[c+'_prix'],m:s[c+'_maj'],k:km(LIEU,s.geom)})).filter(s=>s.k<=R).sort((a,b)=>a.p-b.p||a.k-b.k).slice(0,8);
-  if(!l.length){etat(`Aucun prix récent pour ${LE[c]} à moins de ${R} km. Essayez un rayon plus large.`);return}
+  const tous=d.results.filter(s=>s.geom&&!s[c+'_rupture_type']&&s[c+'_maj']&&jour(s[c+'_maj'].slice(0,10))>=lim)
+    .map(s=>({...s,p:s[c+'_prix'],m:s[c+'_maj'],k:km(LIEU,s.geom)})).filter(s=>s.k<=R).sort((a,b)=>a.p-b.p||a.k-b.k),l=tous.slice(0,8);
+  if(!l.length){epingler([],[]);const e=R/111;cadrer([{lon,lat:lat-e},{lon,lat:lat+e}]);etat(`Aucun prix récent pour ${LE[c]} à moins de ${R} km. Essayez un rayon plus large.`);return}
   const moy=D?D.carburants[c].historique.at(-1)[1]:null,litres=Number($('litres').value),g=moy==null?0:(moy-l[0].p)*litres;
   etat(`${LE[c][0].toUpperCase()+LE[c].slice(1)} ${nom}, à ${R} km maximum.`+(g>=.5?` La moins chère vous fait économiser ${nb(g,2)} € sur ${litres} litres par rapport à la moyenne nationale.`:''));
   $('stations').replaceChildren(...l.map(s=>{
-    const li=el('li'),i=el('div'),a=el('a','Itinéraire');
-    i.append(el('strong',s.adresse||'Adresse non précisée'),el('span',`${s.cp??''} ${s.ville??''} · ${nb(s.k,1)} km à vol d'oiseau · prix du ${court(s.m.slice(0,10))} à ${s.m.slice(11,16)}`));
-    a.href=`https://www.google.com/maps/dir/?api=1&destination=${Number(s.geom.lat)},${Number(s.geom.lon)}`;a.target='_blank';a.rel='noopener noreferrer';
-    a.setAttribute('aria-label','Itinéraire vers '+(s.adresse||s.ville));
-    li.append(el('b',nb(s.p,3)+' €'),i,a);return li}));
+    const li=el('li'),v=el('button',nb(s.p,3)+' €','voir'),i=el('div');
+    v.type='button';v.setAttribute('aria-label',`${nb(s.p,3)} €, voir sur la carte`);v.addEventListener('click',()=>choisir(s,true));
+    i.append(el('strong',rue(s)),el('span',detail(s)));
+    li.append(v,bouton(s),i);return li}));
+  epingler(tous,l);cadrer([LIEU,...l.map(s=>s.geom)]);
 }
+const rue=s=>s.adresse||'Adresse non précisée';
+const detail=s=>`${s.cp??''} ${s.ville??''} · ${nb(s.k,1)} km à vol d'oiseau · prix du ${court(s.m.slice(0,10))} à ${s.m.slice(11,16)}`;
+function bouton(s){const b=el('button','Y aller','y');b.type='button';b.setAttribute('aria-label','Y aller : '+rue(s));b.addEventListener('click',()=>aller(s));return b}
+
+// --- Carte : fond Plan IGN (WMTS public), sans bibliothèque
+const TUILE=(z,x,y)=>`https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}`;
+const K={z:5,lon:2.6,lat:46.6,pins:[],vu:null,img:new Map(),cle:''},boite=$('carte');
+const monde=(p,z)=>{const n=256*2**z,q=p.lat*Math.PI/180;return[(p.lon+180)/360*n,(1-Math.log(Math.tan(q)+1/Math.cos(q))/Math.PI)/2*n]};
+const terre=(x,y,z)=>{const n=256*2**z;return{lon:x/n*360-180,lat:Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI}};
+function cadrer(pts){
+  const L=boite.clientWidth,H=boite.clientHeight;let z=15,b;
+  for(;z>5;z--){const w=pts.map(p=>monde(p,z)),x=w.map(p=>p[0]),y=w.map(p=>p[1]);b=[Math.min(...x),Math.max(...x),Math.min(...y),Math.max(...y)];if(b[1]-b[0]<L-110&&b[3]-b[2]<H-120)break}
+  if(z===5)b=[...Array(2).fill(monde(pts[0],5)[0]),...Array(2).fill(monde(pts[0],5)[1])];
+  Object.assign(K,{z},terre((b[0]+b[1])/2,(b[2]+b[3])/2-15,z));carte();
+}
+function carte(){
+  const L=boite.clientWidth,H=boite.clientHeight;if(!L||!H)return;
+  const[cx,cy]=monde(K,K.z),x0=cx-L/2,y0=cy-H/2,n=2**K.z,voulu=[];
+  for(let y=Math.max(0,Math.floor(y0/256));y<=Math.min(n-1,Math.floor((y0+H)/256));y++)
+    for(let x=Math.floor(x0/256);x<=Math.floor((x0+L)/256);x++)voulu.push([x,y]);
+  const cle=K.z+':'+voulu.join(';');
+  if(cle!==K.cle){
+    const img=new Map();
+    for(const[x,y]of voulu){const k=K.z+'/'+x+'/'+y;let i=K.img.get(k);
+      if(!i){i=el('img');i.alt='';i.draggable=false;i.onerror=()=>{i.style.visibility='hidden'};i.src=TUILE(K.z,((x%n)+n)%n,y)}
+      img.set(k,i)}
+    K.img=img;K.cle=cle;$('tuiles').replaceChildren(...img.values());
+  }
+  voulu.forEach(([x,y])=>{const i=K.img.get(K.z+'/'+x+'/'+y);i.style.left=Math.round(x*256-x0)+'px';i.style.top=Math.round(y*256-y0)+'px'});
+  // étiquettes par prix croissant ; celle qui en chevaucherait une autre devient un point
+  const pris=[];
+  for(const p of [...K.pins].sort((a,b)=>(b.s===K.vu)-(a.s===K.vu))){
+    const[mx,my]=monde(p.geom,K.z),x=mx-x0,y=my-y0;p.e.style.left=x+'px';p.e.style.top=y+'px';p.e.hidden=x<-40||y<-10||x>L+40||y>H+50;
+    if(!p.s)continue;
+    const libre=(p.haut||p.s===K.vu)&&pris.every(([a,b])=>Math.abs(a-x)>76||Math.abs(b-y)>42);
+    if(libre)pris.push([x,y]);
+    p.e.className=libre?'prixp'+(p.rang?'':' un')+(p.s===K.vu?' vu':''):'point';p.e.textContent=libre?nb(p.s.p,3):'';
+    p.e.style.zIndex=libre?(p.s===K.vu?100:50-Math.min(40,p.rang)):1;
+  }
+}
+function epingler(tous,l){
+  K.vu=null;$('fiche').hidden=true;
+  K.pins=tous.map((s,rang)=>{const e=el('button');e.type='button';e.setAttribute('aria-label',`${nb(s.p,3)} €, ${rue(s)}`);e.addEventListener('click',()=>choisir(s));return{s,rang,haut:rang<l.length,geom:s.geom,e}});
+  if(LIEU?.moi)K.pins.push({geom:LIEU,e:el('i')});
+  $('pins').replaceChildren(...K.pins.map(p=>p.e));
+}
+function choisir(s,centre){
+  K.vu=s;const f=$('fiche'),x=el('button','×','fermer');x.type='button';x.setAttribute('aria-label','Fermer la fiche');
+  x.style.cssText='position:absolute;top:4px;right:4px;width:44px;border:0;background:none;color:inherit;font-size:24px';
+  x.addEventListener('click',()=>{K.vu=null;f.hidden=true;carte()});
+  f.replaceChildren(el('b',nb(s.p,3)+' €'),el('strong',rue(s)),el('span',detail(s)),bouton(s),x);f.children[1].style.display='block';f.hidden=false;
+  if(centre){Object.assign(K,{z:Math.max(K.z,14),lon:s.geom.lon,lat:s.geom.lat});boite.scrollIntoView({block:'nearest'})}
+  carte();
+}
+function zoomer(d,x=boite.clientWidth/2,y=boite.clientHeight/2){
+  const z=Math.max(5,Math.min(18,K.z+d));if(z===K.z)return;
+  const f=2**(z-K.z),[cx,cy]=monde(K,K.z),dx=x-boite.clientWidth/2,dy=y-boite.clientHeight/2;
+  Object.assign(K,{z},terre((cx+dx)*f-dx,(cy+dy)*f-dy,z));carte();
+}
+function glisser(dx,dy){const[x,y]=monde(K,K.z);Object.assign(K,terre(x-dx,y-dy,K.z));carte()}
+{
+  const doigts=new Map();let trajet=0,ecart=0;
+  const ici=e=>{const r=boite.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  const mesure=()=>{const[a,b]=[...doigts.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
+  boite.addEventListener('pointerdown',e=>{if(e.button)return;doigts.set(e.pointerId,ici(e));if(doigts.size===1)trajet=0;if(doigts.size===2)ecart=mesure()});
+  boite.addEventListener('pointermove',e=>{
+    const a=doigts.get(e.pointerId);if(!a)return;const b=ici(e);doigts.set(e.pointerId,b);
+    trajet+=Math.hypot(b[0]-a[0],b[1]-a[1]);if(trajet<5)return;
+    if(!boite.hasPointerCapture(e.pointerId))boite.setPointerCapture(e.pointerId);
+    glisser((b[0]-a[0])/doigts.size,(b[1]-a[1])/doigts.size);
+    if(doigts.size===2){const m=mesure(),[p,q]=[...doigts.values()],c=[(p[0]+q[0])/2,(p[1]+q[1])/2];
+      if(m>ecart*1.5){zoomer(1,...c);ecart=m}else if(m<ecart/1.5){zoomer(-1,...c);ecart=m}}
+  });
+  for(const n of['pointerup','pointercancel'])addEventListener(n,e=>doigts.delete(e.pointerId));
+  boite.addEventListener('dblclick',e=>{if(!e.target.closest('button,a,.fiche'))zoomer(1,...ici(e))});
+  let cumul=0;
+  boite.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();cumul-=e.deltaY;if(Math.abs(cumul)>40){zoomer(Math.sign(cumul),...ici(e));cumul=0}},{passive:false});
+  boite.addEventListener('keydown',e=>{if(e.target!==boite)return;
+    const d={ArrowLeft:[80,0],ArrowRight:[-80,0],ArrowUp:[0,80],ArrowDown:[0,-80]}[e.key],z={'+':1,'=':1,'-':-1}[e.key];
+    if(d){e.preventDefault();glisser(...d)}else if(z)zoomer(z)});
+  $('z-plus').addEventListener('click',()=>zoomer(1));$('z-moins').addEventListener('click',()=>zoomer(-1));
+  const rc=new ResizeObserver(carte);rc.observe(boite);
+}
+
+// --- « Y aller » : lien et QR code, fabriqué ici sans rien envoyer
+const APPLIS={google:g=>`https://www.google.com/maps/dir/?api=1&destination=${g}`,waze:g=>`https://waze.com/ul?ll=${g}&navigate=yes`,plans:g=>`https://maps.apple.com/?daddr=${g}`};
+let appli='google',but=null;
+try{const a=localStorage.getItem('appli');if(Object.hasOwn(APPLIS,a))appli=a}catch{}
+function aller(s){but=s;$('a-adresse').textContent=`${rue(s)}, ${s.cp??''} ${s.ville??''}`;lien();$('aller').showModal()}
+function lien(){
+  const u=APPLIS[appli](`${Number(but.geom.lat)},${Number(but.geom.lon)}`),m=qr(u),n=m.length;
+  for(const a in APPLIS)$('a-'+a).setAttribute('aria-pressed',a===appli);
+  $('a-lien').href=u;
+  const v=s('svg',{viewBox:`-4 -4 ${n+8} ${n+8}`,role:'img','aria-label':"QR code de l'itinéraire",'shape-rendering':'crispEdges'});
+  v.append(s('path',{d:m.flatMap((l,y)=>l.flatMap((c,x)=>c?[`M${x} ${y}h1v1h-1z`]:[])).join(''),fill:'#000'}));$('qr').replaceChildren(v);
+}
+for(const a in APPLIS)$('a-'+a).addEventListener('click',()=>{appli=a;try{localStorage.setItem('appli',a)}catch{}lien()});
+$('a-fermer').addEventListener('click',()=>$('aller').close());
+$('aller').addEventListener('click',e=>{if(e.target===$('aller'))$('aller').close()});
+/*QR*/
+// QR code en octets, correction L, versions 1 à 5 (106 octets au plus) : un seul bloc suffit.
+function qr(texte){
+  const o=[...new TextEncoder().encode(texte)],v=[17,32,53,78,106].findIndex(c=>o.length<=c);
+  if(v<0)throw Error('texte trop long');
+  const nd=[19,34,55,80,108][v],ne=[7,10,15,20,26][v],T=21+4*v,bits=[];
+  const met=(x,n)=>{while(n--)bits.push(x>>n&1)};
+  met(4,4);met(o.length,8);o.forEach(x=>met(x,8));met(0,Math.min(4,nd*8-bits.length));while(bits.length%8)bits.push(0);
+  for(let k=0;bits.length<nd*8;k++)met(k%2?17:236,8);
+  const D=[];for(let i=0;i<nd;i++)D.push(parseInt(bits.slice(i*8,i*8+8).join(''),2));
+  // Reed-Solomon sur GF(256)
+  const E=[],G=[];for(let i=0,x=1;i<255;i++){E[i]=x;G[x]=i;x<<=1;if(x>255)x^=285}
+  const mul=(a,b)=>a&&b?E[(G[a]+G[b])%255]:0;
+  let g=[1];for(let i=0;i<ne;i++){const h=[...g,0];g.forEach((c,k)=>{h[k+1]^=mul(c,E[i])});g=h}
+  const r=[...D,...Array(ne).fill(0)];for(let i=0;i<nd;i++){const c=r[i];if(c)g.forEach((q,k)=>{r[i+k]^=mul(q,c)})}
+  r.slice(nd).forEach(x=>met(x,8));
+  // motifs fixes
+  const m=Array.from({length:T},()=>Array(T).fill(0)),fixe=m.map(l=>l.map(()=>false));
+  const pose=(x,y,c)=>{if(x>=0&&y>=0&&x<T&&y<T){m[y][x]=+!!c;fixe[y][x]=true}};
+  for(let i=0;i<T;i++){pose(6,i,i%2===0);pose(i,6,i%2===0)}
+  for(const[a,b]of[[3,3],[T-4,3],[3,T-4]])for(let y=-4;y<5;y++)for(let x=-4;x<5;x++){const d=Math.max(Math.abs(x),Math.abs(y));pose(a+x,b+y,d!==2&&d!==4)}
+  if(v)for(let y=-2;y<3;y++)for(let x=-2;x<3;x++)pose(T-7+x,T-7+y,Math.max(Math.abs(x),Math.abs(y))!==1);
+  const format=k=>{
+    const d=8|k;let q=d;for(let i=0;i<10;i++)q=q<<1^(q>>9)*1335;
+    const f=(d<<10|q)^21522,b=i=>f>>i&1;
+    for(let i=0;i<6;i++)pose(8,i,b(i));pose(8,7,b(6));pose(8,8,b(7));pose(7,8,b(8));for(let i=9;i<15;i++)pose(14-i,8,b(i));
+    for(let i=0;i<8;i++)pose(T-1-i,8,b(i));for(let i=8;i<15;i++)pose(8,T-15+i,b(i));pose(8,T-8,1);
+  };
+  format(0);
+  let i=0;for(let d=T-1;d>0;d-=2){if(d===6)d=5;for(let k=0;k<T;k++)for(let j=0;j<2;j++){const x=d-j,y=(d+1&2)===0?T-1-k:k;if(!fixe[y][x])m[y][x]=bits[i++]??0}}
+  const MASQUES=[(x,y)=>(x+y)%2,(x,y)=>y%2,x=>x%3,(x,y)=>(x+y)%3,(x,y)=>((x/3|0)+(y/2|0))%2,(x,y)=>x*y%2+x*y%3,(x,y)=>(x*y%2+x*y%3)%2,(x,y)=>((x+y)%2+x*y%3)%2];
+  const masque=k=>{for(let y=0;y<T;y++)for(let x=0;x<T;x++)if(!fixe[y][x]&&!MASQUES[k](x,y))m[y][x]^=1};
+  const note=()=>{
+    let n=0;const cols=m[0].map((_,x)=>m.map(l=>l[x]));
+    for(const l of[...m,...cols]){const t=l.join('');for(const s of t.match(/0{5,}|1{5,}/g)??[])n+=s.length-2;for(const s of['10111010000','00001011101'])for(let p=t.indexOf(s);p>=0;p=t.indexOf(s,p+1))n+=40}
+    for(let y=1;y<T;y++)for(let x=1;x<T;x++)if(m[y][x]===m[y-1][x]&&m[y][x]===m[y][x-1]&&m[y][x]===m[y-1][x-1])n+=3;
+    return n+Math.floor(Math.abs(m.flat().reduce((a,b)=>a+b,0)/T/T*100-50)/5)*10;
+  };
+  let mieux=0,min=Infinity;for(let k=0;k<8;k++){masque(k);format(k);const n=note();if(n<min){min=n;mieux=k}masque(k)}
+  masque(mieux);format(mieux);return m;
+}
+/*FIN QR*/
 $('ici').addEventListener('click',()=>{
   if(!navigator.geolocation){etat('Votre navigateur ne donne pas la position. Tapez une ville.');return}
   const n=++essai;etat('Recherche de votre position…');
-  navigator.geolocation.getCurrentPosition(p=>{if(n!==essai)return;LIEU={lon:p.coords.longitude,lat:p.coords.latitude,nom:'autour de vous'};stations()},
+  navigator.geolocation.getCurrentPosition(p=>{if(n!==essai)return;LIEU={lon:p.coords.longitude,lat:p.coords.latitude,nom:'autour de vous',moi:true};stations()},
     ()=>{if(n===essai)etat('Position indisponible ou refusée. Tapez une ville ou un code postal.')},{timeout:15000,maximumAge:300000});
 });
 $('chercher').addEventListener('submit',async e=>{
