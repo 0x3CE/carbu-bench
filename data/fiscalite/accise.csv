@@ -1,0 +1,37 @@
+date_effet,carburant,taux_national_eur_hl,majoration_regionale_max_eur_hl,statut,source
+2007-01-01,gazole,42.84,1.35,a_verifier,"Tarif : Wikipédia (TICPE). Majoration 2007-2021 supposée égale au plafond 2022 : l'IPP donne 1,15 en 2007-2009 puis 1,35, mais l'écart gazole−SP95 au 2010-01-01 ne montre pas de marche"
+2012-08-28,gazole,39.84,1.35,secondaire,"IPP, note : baisse temporaire de 3 c/L"
+2012-12-01,gazole,40.84,1.35,secondaire,"IPP, note : baisse ramenée à 2 c/L"
+2012-12-11,gazole,41.34,1.35,secondaire,"IPP, note : baisse ramenée à 1,5 c/L"
+2012-12-21,gazole,41.84,1.35,secondaire,"IPP, note : baisse ramenée à 1 c/L, fin le 2013-01-11"
+2013-01-11,gazole,42.84,1.35,secondaire,"IPP, note : fin de la baisse temporaire"
+2015-01-01,gazole,46.82,1.35,secondaire,Wikipédia (TICPE) ; date du 1er janvier déduite
+2016-01-01,gazole,49.81,1.35,secondaire,Wikipédia (TICPE) ; date du 1er janvier déduite
+2017-01-01,gazole,53.07,1.35,secondaire,Wikipédia (TICPE) ; date du 1er janvier déduite
+2018-01-01,gazole,59.40,1.35,secondaire,Wikipédia (TICPE) ; gel 2019-2021 déduit (trajectoire carbone suspendue)
+2022-01-01,gazole,59.40,1.35,officielle,"IPP, accise.carburants (art. L.312-35 CIBS) ; accise.majo_region.gazole (art. L.312-39)"
+2025-08-01,gazole,60.75,0,officielle,"IPP, accise.carburants (art. 20 loi 2025-127, majoration régionale intégrée au tarif national)"
+2007-01-01,sp95,60.69,0.73,a_verifier,"Tarif : Wikipédia (TICPE). Majoration 2007-2021 supposée égale au plafond 2022 : l'IPP donne 1,77 en 2007-2009 puis 0,73, sans marche visible au 2010-01-01"
+2012-08-28,sp95,57.69,0.73,secondaire,"IPP, note : baisse temporaire de 3 c/L"
+2012-12-01,sp95,58.69,0.73,secondaire,"IPP, note : baisse ramenée à 2 c/L"
+2012-12-11,sp95,59.19,0.73,secondaire,"IPP, note : baisse ramenée à 1,5 c/L"
+2012-12-21,sp95,59.69,0.73,secondaire,"IPP, note : baisse ramenée à 1 c/L, fin le 2013-01-11"
+2013-01-11,sp95,60.69,0.73,secondaire,"IPP, note : fin de la baisse temporaire"
+2015-01-01,sp95,62.41,0.73,secondaire,Wikipédia (TICPE) ; date du 1er janvier déduite
+2016-01-01,sp95,64.12,0.73,secondaire,Wikipédia (TICPE) ; date du 1er janvier déduite
+2017-01-01,sp95,65.07,0.73,secondaire,Wikipédia (TICPE) ; date du 1er janvier déduite
+2018-01-01,sp95,68.29,0.73,secondaire,Wikipédia (TICPE) ; gel 2019-2021 déduit
+2022-01-01,sp95,68.29,0.73,officielle,"IPP, accise.carburants (76,826 €/MWh) ; accise.majo_region.essences"
+2025-08-01,sp95,69.02,0,officielle,"IPP, accise.carburants (77,647 €/MWh, art. 20 loi 2025-127)"
+2009-04-01,e10,60.69,0.73,deduit,"Tarif égal au SP95 supposé jusqu'en 2015 (Wikipédia : 60,69 en 2013-2014) ; majoration 2009 à vérifier"
+2012-08-28,e10,57.69,0.73,deduit,Baisse temporaire 2012 supposée identique au SP95
+2012-12-01,e10,58.69,0.73,deduit,Baisse temporaire 2012 supposée identique au SP95
+2012-12-11,e10,59.19,0.73,deduit,Baisse temporaire 2012 supposée identique au SP95
+2012-12-21,e10,59.69,0.73,deduit,Baisse temporaire 2012 supposée identique au SP95
+2013-01-11,e10,60.69,0.73,secondaire,Wikipédia (TICPE)
+2015-01-01,e10,62.41,0.73,secondaire,Wikipédia (TICPE) ; date du 1er janvier déduite
+2016-01-01,e10,62.12,0.73,secondaire,"Wikipédia (TICPE) : SP95 − 2 €/hL à partir de 2016"
+2017-01-01,e10,63.07,0.73,secondaire,Wikipédia (TICPE)
+2018-01-01,e10,66.29,0.73,secondaire,Wikipédia (TICPE) ; gel 2019-2021 déduit
+2022-01-01,e10,66.29,0.73,deduit,Écart SP95 − 2 €/hL supposé maintenu
+2025-08-01,e10,67.02,0,secondaire,"Sites spécialisés citant les circulaires des douanes (67,02 en 2026) ; date déduite du SP95"

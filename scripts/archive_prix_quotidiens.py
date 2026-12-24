@@ -130,6 +130,11 @@ def main() -> int:
 
     deja_vus = {(i["date"], i["carburant"], i["rang"]): i
                 for i in lire_csv(DEST / "instantanes.csv")}
+    # Une révision déjà notée devient la référence : on ne la renote pas à chaque passage
+    for r in lire_csv(DEST / "revisions.csv"):
+        cle = (r["date"], r["carburant"], r["rang"])
+        if cle in deja_vus:
+            deja_vus[cle] = {**deja_vus[cle], r["champ"]: r["apres"]}
     nouveaux, revisions = [], []
     for l in recents:
         cle = (l["date"], l["carburant"], l["rang"])

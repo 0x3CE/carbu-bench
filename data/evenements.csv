@@ -1,1 +1,5 @@
-date_annonce,date_effet,date_fin,carburant,type,description,source
+date_annonce,date_effet,date_fin,carburant,type,description,statut,source
+2022-03-12,2022-04-01,2022-08-31,tous,remise,"Remise carburant de l'État : 15 c/L HT (18 c TTC)",a_verifier,"Mémoire de Claude ; annonce du Premier ministre le 2022-03-12, à vérifier"
+,2022-09-01,2022-11-15,tous,remise,"Remise carburant de l'État portée à 25 c/L HT (30 c TTC)",a_verifier,Mémoire de Claude ; date d'annonce à trouver
+,2022-11-16,2022-12-31,tous,remise,"Remise carburant de l'État ramenée à 8,33 c/L HT (10 c TTC)",a_verifier,Mémoire de Claude ; date d'annonce à trouver
+,2022-09-01,2022-12-31,tous,remise_distributeur,"Remise TotalEnergies dans ses stations (20 c puis 10 c TTC), partielle sur la moyenne nationale",a_verifier,Mémoire de Claude ; dates et montants à vérifier

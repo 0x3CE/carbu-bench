@@ -95,3 +95,12 @@ def test_format_inattendu_part_en_rejet(tmp_path):
 def test_dates_non_triees_refusees(tmp_path):
     r, dest = lancer(tmp_path, (ENTETE + ligne(J) + ligne(J1)).encode())
     assert r.returncode == 1 and "non triées" in r.stderr
+
+
+def test_revision_notee_une_seule_fois(tmp_path):
+    lancer(tmp_path, (ENTETE + BASE).encode())
+    revu = BASE.replace(ligne(J, "e10", "1.889"), ligne(J, "e10", "1.899"))
+    lancer(tmp_path, (ENTETE + revu).encode())
+    r, dest = lancer(tmp_path, (ENTETE + revu).encode())  # même contenu révisé
+    assert r.returncode == 0 and "ATTENTION" not in r.stderr
+    assert len(lire(dest / "revisions.csv")) == 1

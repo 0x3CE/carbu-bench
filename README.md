@@ -10,6 +10,9 @@ et mieux que « demain = aujourd'hui » ? Règles du duel : voir `CLAUDE.md`. Ch
 - `carbu/prix_quotidiens.py` : chargement et contrôle des prix quotidiens, moyenne du jour connue à une heure donnée.
 - `carbu/evaluation.py` : évaluation commune à tous les modèles (variation, MAE c/L, erreur %).
 - `scripts/etape1_naif.py` → `resultats/etape1_naif.md` : erreur du naïf par horizon et par année.
+- `carbu/fiscalite.py` + `data/fiscalite/` : accise (TICPE) et TVA depuis 2007, passage TTC → HT. Chaque taux porte sa source et son statut.
+- `carbu/marches.py` : Brent et produits raffinés (EIA via FRED), EUR/USD (BCE), en c€/L.
+- `scripts/archive_marches.py` → `data/marches/` : horodatage des cotations, pour mesurer leur délai de publication.
 - `data/prix_quotidiens/` : `instantanes.csv` (chaque instantané et l'heure où nous l'avons vu), `revisions.csv`, `manifeste.csv` (chaque tentative, même ratée).
 - `data/chiffrex/national/` : une copie par jour, jamais écrasée. `data/chiffrex/manifeste.csv` en garde la trace.
 - `data/nous/AAAA-MM-JJ.csv` : nos prévisions, committées avant la vérité.
@@ -23,5 +26,8 @@ et mieux que « demain = aujourd'hui » ? Règles du duel : voir `CLAUDE.md`. Ch
   Creative Commons Attribution (CC BY). Ressource :
   https://www.data.gouv.fr/api/1/datasets/r/f2b868f5-feb8-4fc7-9735-a4f9632b7e98
   Les fichiers de `data/chiffrex/` sont des copies non modifiées.
+- **Cotations EIA** (U.S. Energy Information Administration), via FRED (Federal Reserve Bank of St. Louis), domaine public.
+- **Taux de change de référence EUR/USD**, Banque centrale européenne.
+- **Barèmes de l'accise** : Institut des politiques publiques (barèmes IPP), complétés par Wikipédia, voir `data/fiscalite/accise.csv`.
 - **Prix des carburants en France**, ministère de l'Économie, Licence Ouverte / Etalab :
   https://www.prix-carburants.gouv.fr/rubrique/opendata/ et l'agrégat quotidien publié sur data.gouv.fr.
