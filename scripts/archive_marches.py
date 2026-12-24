@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Horodate les cotations de marché (EIA via FRED, EUR/USD de la BCE).
+"""Horodate les cotations de marché (API de l'EIA, EUR/USD de la BCE).
 
 Les deux sources datent leurs valeurs (date de valeur) mais pas leur
 publication. Ce script note l'heure UTC où chaque valeur apparaît pour la
@@ -13,14 +13,20 @@ Mêmes règles que scripts/archive_prix_quotidiens.py :
 - une source en échec n'empêche pas de relever l'autre.
 Seules les dates de valeur récentes (FENETRE_JOURS) sont relevées.
 
+L'API de l'EIA demande une clé gratuite, lue dans la variable EIA_API_KEY
+(secret GitHub). Le dépôt est public : la clé est masquée dans tout ce que le
+script écrit. FRED, qui republie ces séries, ne répond pas à GitHub Actions.
+
 Aucune dépendance hors bibliothèque standard.
 """
 import csv
 import hashlib
 import io
+import json
 import os
 import sys
 import time
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -28,13 +34,31 @@ from pathlib import Path
 DEST = Path(os.environ.get("MARCHES_DEST", "data/marches"))
 FENETRE_JOURS = int(os.environ.get("MARCHES_FENETRE_JOURS", "30"))
 ESSAIS = int(os.environ.get("MARCHES_ESSAIS", "3"))
-# FRED : on ne demande que la fenêtre utile (cosd = date de début), pas 40 ans d'historique
-DEBUT_FRED = (datetime.now(timezone.utc) - timedelta(days=FENETRE_JOURS)).strftime("%Y-%m-%d")
+CLE_EIA = os.environ.get("EIA_API_KEY", "").strip()
+SERIES_EIA = [
+    "RBRTE",                        # Brent, $/baril
+    "EER_EPD2DXL0_PF4_Y35NY_DPG",   # gazole ULSD, port de New York, $/gallon
+    "EER_EPMRU_PF4_Y35NY_DPG",      # essence ordinaire, port de New York, $/gallon
+]
+
+
+def url_eia() -> str:
+    """URL de l'API v2, limitée à la fenêtre utile. Vide si la clé manque."""
+    if not CLE_EIA:
+        return ""
+    debut = (datetime.now(timezone.utc) - timedelta(days=FENETRE_JOURS)).strftime("%Y-%m-%d")
+    params = [("api_key", CLE_EIA), ("frequency", "daily"), ("data[0]", "value"), ("start", debut),
+              ("sort[0][column]", "period"), ("sort[0][direction]", "asc"), ("length", "5000")]
+    params += [("facets[series][]", s) for s in SERIES_EIA]
+    return "https://api.eia.gov/v2/petroleum/pri/spt/data/?" + urllib.parse.urlencode(params)
+
+
+def masquer(texte: str) -> str:
+    return texte.replace(CLE_EIA, "***") if CLE_EIA else texte
+
+
 SOURCES = {
-    "fred": os.environ.get(
-        "MARCHES_URL_FRED",
-        "https://fred.stlouisfed.org/graph/fredgraph.csv"
-        f"?id=DCOILBRENTEU,DDFUELNYH,DGASNYH&cosd={DEBUT_FRED}"),
+    "eia": os.environ.get("MARCHES_URL_EIA") or url_eia(),
     "bce": os.environ.get(
         "MARCHES_URL_BCE",
         "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?format=csvdata"),
@@ -54,24 +78,25 @@ def telecharger(url: str) -> bytes:
         except OSError as err:
             if n == ESSAIS:
                 raise
-            print(f"essai {n} raté ({err}), nouvelle tentative", file=sys.stderr)
+            print(masquer(f"essai {n} raté ({err}), nouvelle tentative"), file=sys.stderr)
             time.sleep(5 * n)
     raise RuntimeError("inatteignable")
 
 
-def lire_fred(brut: bytes) -> list[tuple[str, str, str]]:
-    """(série, date, valeur) ; les cases vides ou « . » sont des jours sans cotation."""
-    lecteur = csv.reader(io.StringIO(brut.decode("utf-8-sig")))
-    entete = next(lecteur)
-    if entete[:1] != ["observation_date"] or len(entete) < 2:
-        raise ValueError(f"en-tête FRED inattendu : {entete}")
+def lire_eia(brut: bytes) -> list[tuple[str, str, str]]:
+    """(série, date, valeur) ; l'API renvoie les valeurs en texte, null si absentes."""
+    reponse = json.loads(brut)
+    if not isinstance(reponse, dict) or "data" not in (reponse.get("response") or {}):
+        raise ValueError(f"réponse EIA inattendue : {str(reponse)[:150]}")
     sortie = []
-    for ligne in lecteur:
-        datetime.strptime(ligne[0], "%Y-%m-%d")
-        for serie, valeur in zip(entete[1:], ligne[1:]):
-            if valeur not in ("", "."):
-                float(valeur)
-                sortie.append((serie, ligne[0], valeur))
+    for l in reponse["response"]["data"]:
+        datetime.strptime(l["period"], "%Y-%m-%d")
+        if l["value"] not in (None, ""):
+            float(l["value"])
+            sortie.append((l["series"], l["period"], str(l["value"])))
+    absentes = set(SERIES_EIA) - {s for s, _, _ in sortie}
+    if absentes:
+        raise ValueError(f"séries EIA absentes : {sorted(absentes)}")
     return sortie
 
 
@@ -88,7 +113,7 @@ def lire_bce(brut: bytes) -> list[tuple[str, str, str]]:
     return sortie
 
 
-LECTEURS = {"fred": lire_fred, "bce": lire_bce}
+LECTEURS = {"eia": lire_eia, "bce": lire_bce}
 
 
 def lire_csv(chemin: Path) -> list[dict]:
@@ -114,11 +139,14 @@ def relever(source: str, url: str, deja_vus: dict) -> tuple[bool, list, list, di
     tentative = datetime.now(timezone.utc).isoformat(timespec="seconds")
     trace = {"tentative_utc": tentative, "source": source, "octets": "", "sha256": "",
              "derniere_date": "", "nouveaux": 0, "revises": 0, "detail": ""}
+    if not url:
+        print(f"{source} : CLÉ ABSENTE, définir EIA_API_KEY", file=sys.stderr)
+        return False, [], [], {**trace, "statut": "cle_absente", "detail": "EIA_API_KEY non définie"}
     try:
         brut = telecharger(url)
     except OSError as err:
-        print(f"{source} : TÉLÉCHARGEMENT IMPOSSIBLE : {err}", file=sys.stderr)
-        return False, [], [], {**trace, "statut": "echec_telechargement", "detail": str(err)[:200]}
+        print(masquer(f"{source} : TÉLÉCHARGEMENT IMPOSSIBLE : {err}"), file=sys.stderr)
+        return False, [], [], {**trace, "statut": "echec_telechargement", "detail": masquer(str(err))[:200]}
     # Heure prise APRÈS la réception : une valeur ne doit jamais être datée trop tôt
     maintenant = datetime.now(timezone.utc)
     horodatage = maintenant.isoformat(timespec="seconds")
@@ -128,12 +156,12 @@ def relever(source: str, url: str, deja_vus: dict) -> tuple[bool, list, list, di
         valeurs = LECTEURS[source](brut)
         if not valeurs:
             raise ValueError("aucune valeur")
-    except (ValueError, KeyError, IndexError) as err:
-        rejet = DEST / "rejets" / f"{source}_{maintenant:%Y-%m-%dT%H%M}_{sha[:8]}.csv"
+    except (ValueError, KeyError, TypeError) as err:
+        rejet = DEST / "rejets" / f"{source}_{maintenant:%Y-%m-%dT%H%M}_{sha[:8]}.txt"
         rejet.parent.mkdir(parents=True, exist_ok=True)
-        rejet.write_bytes(brut)
-        print(f"{source} : FORMAT INATTENDU : {err}. Brut sauvé dans {rejet}", file=sys.stderr)
-        return False, [], [], {**trace, "statut": "format_inattendu", "detail": str(err)[:200]}
+        rejet.write_bytes(brut.replace(CLE_EIA.encode(), b"***") if CLE_EIA else brut)
+        print(masquer(f"{source} : FORMAT INATTENDU : {err}. Brut sauvé dans {rejet}"), file=sys.stderr)
+        return False, [], [], {**trace, "statut": "format_inattendu", "detail": masquer(str(err))[:200]}
 
     debut = (maintenant.date() - timedelta(days=FENETRE_JOURS)).isoformat()
     nouveaux, revisions = [], []

@@ -1,5 +1,6 @@
 """L'heure notée est celle de la réception, pas celle du début du téléchargement."""
 import csv
+import json
 import subprocess
 import sys
 import threading
@@ -13,13 +14,15 @@ import pytest
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 J = date.today().isoformat()
 PRIX = f"date,carburant,prix_moyen,prix_min,prix_max,nb_stations\n{J},gazole,1.9,1.5,2.5,8000\n"
-FRED = f"observation_date,DCOILBRENTEU\n{J},90\n"
+EIA = json.dumps({"response": {"data": [
+    {"period": J, "series": s, "value": "2"}
+    for s in ("RBRTE", "EER_EPD2DXL0_PF4_Y35NY_DPG", "EER_EPMRU_PF4_Y35NY_DPG")]}})
 BCE = f"KEY,TIME_PERIOD,OBS_VALUE\nEXR.D.USD.EUR.SP00.A,{J},1.07\n"
 
 
 @pytest.mark.parametrize("script,contenus,sortie", [
     ("archive_prix_quotidiens.py", {"PRIX_URL": PRIX}, "instantanes.csv"),
-    ("archive_marches.py", {"MARCHES_URL_FRED": FRED, "MARCHES_URL_BCE": BCE}, "observations.csv"),
+    ("archive_marches.py", {"MARCHES_URL_EIA": EIA, "MARCHES_URL_BCE": BCE}, "observations.csv"),
 ])
 def test_heure_de_reception(tmp_path, script, contenus, sortie):
     recu = []
@@ -46,6 +49,6 @@ def test_heure_de_reception(tmp_path, script, contenus, sortie):
         serveur.shutdown()
     assert r.returncode == 0, r.stderr
     with (tmp_path / sortie).open(encoding="utf-8") as f:
-        vus = [datetime.fromisoformat(l["vu_le_utc"]) for l in csv.DictReader(f)]
-    assert len(vus) == len(contenus)
+        vus = sorted({datetime.fromisoformat(l["vu_le_utc"]) for l in csv.DictReader(f)})
+    assert len(vus) == len(contenus)  # une heure par source, dans l'ordre de réception
     assert all(v >= heure for v, heure in zip(vus, recu))
