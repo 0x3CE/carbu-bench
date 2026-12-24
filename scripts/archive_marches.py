@@ -26,6 +26,7 @@ import json
 import os
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -51,6 +52,17 @@ def url_eia() -> str:
               ("sort[0][column]", "period"), ("sort[0][direction]", "asc"), ("length", "5000")]
     params += [("facets[series][]", s) for s in SERIES_EIA]
     return "https://api.eia.gov/v2/petroleum/pri/spt/data/?" + urllib.parse.urlencode(params)
+
+
+def motif(err: OSError) -> str:
+    """Message d'erreur, avec l'explication du serveur s'il en donne une (403, 429…)."""
+    texte = str(err)
+    if isinstance(err, urllib.error.HTTPError):
+        try:
+            texte += " | " + " ".join(err.read(2000).decode("utf-8", "replace").split())
+        except OSError:
+            pass
+    return texte
 
 
 def masquer(texte: str) -> str:
@@ -145,8 +157,9 @@ def relever(source: str, url: str, deja_vus: dict) -> tuple[bool, list, list, di
     try:
         brut = telecharger(url)
     except OSError as err:
-        print(masquer(f"{source} : TÉLÉCHARGEMENT IMPOSSIBLE : {err}"), file=sys.stderr)
-        return False, [], [], {**trace, "statut": "echec_telechargement", "detail": masquer(str(err))[:200]}
+        detail = masquer(motif(err))[:300]
+        print(f"{source} : TÉLÉCHARGEMENT IMPOSSIBLE : {detail}", file=sys.stderr)
+        return False, [], [], {**trace, "statut": "echec_telechargement", "detail": detail}
     # Heure prise APRÈS la réception : une valeur ne doit jamais être datée trop tôt
     maintenant = datetime.now(timezone.utc)
     horodatage = maintenant.isoformat(timespec="seconds")

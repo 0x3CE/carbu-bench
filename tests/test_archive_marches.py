@@ -3,7 +3,9 @@ import csv
 import json
 import subprocess
 import sys
+import threading
 from datetime import date, timedelta
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "archive_marches.py"
@@ -101,3 +103,26 @@ def test_la_cle_n_est_jamais_ecrite(tmp_path):
     assert CLE not in r.stdout + r.stderr
     for f in dest.rglob("*"):
         assert not f.is_file() or CLE not in f.read_text(encoding="utf-8")
+
+
+def test_motif_du_refus_note_sans_la_cle(tmp_path):
+    class Refus(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(403)
+            self.end_headers()
+            self.wfile.write(json.dumps({"error": {"code": "API_KEY_INVALID", "cle": CLE}}).encode())
+
+        def log_message(self, *args):
+            pass
+
+    serveur = HTTPServer(("127.0.0.1", 0), Refus)
+    threading.Thread(target=serveur.serve_forever, daemon=True).start()
+    try:
+        r, dest = lancer(tmp_path, None, BASE_BCE,
+                         MARCHES_URL_EIA=f"http://127.0.0.1:{serveur.server_port}/")
+    finally:
+        serveur.shutdown()
+    assert r.returncode == 1
+    m = {x["source"]: x for x in lire(dest / "manifeste.csv")}
+    assert "403" in m["eia"]["detail"] and "API_KEY_INVALID" in m["eia"]["detail"]
+    assert CLE not in m["eia"]["detail"] + r.stdout + r.stderr
