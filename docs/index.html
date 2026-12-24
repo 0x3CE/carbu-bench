@@ -9,7 +9,7 @@
 :root{color-scheme:light dark;
 --page:light-dark(#f9f9f9,#0b0b0b);--carte:light-dark(#fff,#191919);--encre:light-dark(#191919,#efefef);--gris:light-dark(#666,#9c9c9c);
 --trait:light-dark(#e7e7e7,#303030);--axe:light-dark(#c2c2c2,#474747);
---nous:light-dark(#257de0,#338ced);--autre:light-dark(#f47230,#e76624);
+--nous:light-dark(#257de0,#338ced);
 --baisse:light-dark(#257de0,#2370cd);--stable:light-dark(#d0d0d0,#5a5a5a);--hausse:#dc3c3d}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -66,6 +66,18 @@ input[type=range]{width:100%;height:44px;accent-color:var(--nous)}
 .prix span{font-size:15px;color:var(--gris)}
 .prix p{grid-column:1/-1;margin:0}
 
+.chercher{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;margin-bottom:12px}
+.chercher>*{min-height:48px;border-radius:10px;border:1px solid var(--axe);background:var(--page);color:var(--encre);font:16px system-ui,sans-serif;padding:0 16px}
+.chercher button{font-weight:600}
+.chercher .plein-b{background:var(--encre);color:var(--carte);border-color:var(--encre)}
+.chercher input{flex:1 1 200px}
+.stations{list-style:none;padding:0}
+.stations li{display:grid;grid-template-columns:7.5rem minmax(0,1fr) auto;gap:4px 20px;align-items:center;padding:14px 0;border-top:1px solid var(--trait)}
+.stations b{font-size:26px;letter-spacing:-.01em}
+.stations li:first-child b{font-size:34px}
+.stations span{display:block;font-size:15px;color:var(--gris)}
+.stations a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+@media(max-width:560px){.stations li{grid-template-columns:minmax(0,1fr) auto}.stations li>div{grid-column:1/-1;grid-row:2}}
 .choix{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .choix button{border:1px solid var(--axe);border-radius:99px;background:none;color:var(--encre);padding:0 18px}
 .choix button[aria-pressed=true]{background:var(--encre);color:var(--carte)}
@@ -74,12 +86,6 @@ svg{display:block;width:100%;height:320px;touch-action:pan-y}
 svg text{fill:var(--gris);font-size:13px}
 #bulle{position:absolute;pointer-events:none;background:var(--carte);border:1px solid var(--axe);border-radius:8px;padding:8px 10px;font-size:14px;line-height:1.4;box-shadow:0 2px 10px #0003;visibility:hidden;white-space:nowrap}
 #bulle i{display:inline-block;width:14px;height:2px;margin-right:6px;vertical-align:4px}
-.match{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px;margin-bottom:20px}
-.match div{border-top:4px solid var(--axe);padding-top:10px}
-.match b{display:block;font-size:clamp(24px,4.4vw,40px);line-height:1.15;letter-spacing:-.02em}
-.match span{font-size:15px;color:var(--gris)}
-.jauge{height:8px;border-radius:4px;background:color-mix(in srgb,var(--nous) 22%,transparent);margin:14px auto 10px}
-.jauge div{height:100%;border-radius:4px;background:var(--nous)}
 table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
 th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--trait)}
 th{font-weight:600;color:var(--gris);font-size:14px}
@@ -118,6 +124,18 @@ summary{cursor:pointer;min-height:44px;line-height:44px;color:var(--gris)}
 
 <main>
 <section class="bande">
+  <h2>Les moins chères autour de vous</h2>
+  <form class="chercher" id="chercher">
+    <button type="button" id="ici" class="plein-b">Autour de moi</button>
+    <input id="ville" type="search" placeholder="Ville ou code postal" aria-label="Ville ou code postal" autocomplete="address-level2" enterkeyhint="search">
+    <select id="rayon" aria-label="Rayon"><option value="5">5 km</option><option value="10" selected>10 km</option><option value="20">20 km</option></select>
+    <button id="ok">Chercher</button>
+  </form>
+  <p class="note" id="st-etat" role="status">Votre position sert seulement à cette recherche. Elle est arrondie à 1 km environ avant d'être envoyée au service public des prix.</p>
+  <ol class="stations" id="stations"></ol>
+</section>
+
+<section class="bande">
   <h2>Les 7 prochains jours</h2>
   <p class="note">Prix moyen prévu pour un litre. La barre montre les chances de chaque scénario.</p>
   <ul class="jours" id="jours"></ul>
@@ -143,42 +161,30 @@ summary{cursor:pointer;min-height:44px;line-height:44px;color:var(--gris)}
 <section class="bande">
   <h2>D'où vient le prix, où il va</h2>
   <div class="choix" role="group" aria-label="Période"><button id="p-30">30 jours</button><button id="p-90">3 mois</button><button id="p-365">1 an</button></div>
-  <div class="legende"><span><i class="l" style="background:var(--encre)"></i>Prix observé</span><span><i class="l" style="background:var(--nous)"></i>Notre prévision</span><span id="l-ch"><i class="l" style="background:var(--autre)"></i>Prévision Chiffrex</span></div>
+  <div class="legende"><span><i class="l" style="background:var(--encre)"></i>Prix observé</span><span><i class="l" style="background:var(--nous)"></i>Notre prévision</span></div>
   <div class="graphe"><svg id="graphe" tabindex="0" role="img" aria-label="Prix observé puis prévision à 7 jours, en euros par litre. Flèches gauche et droite pour lire les valeurs."></svg><div id="bulle"></div></div>
   <p class="note">Euros par litre. La zone claire est la fourchette où le modèle attend le prix 8 fois sur 10.</p>
   <details><summary>Voir les prévisions en tableau</summary><div class="defile"><table id="t-prev"></table></div></details>
 </section>
 
 <section class="bande">
-  <h2>Qui aura raison ?</h2>
-  <p id="t-match"></p>
-  <div class="match">
-    <div style="border-color:var(--nous)"><b id="d-nous"></b><span>Nous</span></div>
-    <div style="border-color:var(--autre)"><b id="d-ch"></b><span>Chiffrex</span></div>
-    <div><b>0 c</b><span>« Le prix ne bouge pas »</span></div>
-  </div>
-  <p>Chaque nuit, notre prévision est enregistrée avant celle de Chiffrex, puis comparée au vrai prix. L'historique est public.</p>
-  <div class="jauge"><div id="jauge"></div></div>
-  <p class="note" id="duel-etat"></p>
-  <div class="defile"><table id="t-duel"></table></div>
-</section>
-
-<section class="bande">
   <h2>Peut-on nous croire ?</h2>
   <p>Pas aveuglément. Voici ce que le modèle annonçait à 7 jours, entre 2015 et 2026, et ce qui est vraiment arrivé. Plus il est sûr de lui, plus il exagère.</p>
   <div class="defile"><table id="t-fiab"></table></div>
+  <p class="note" id="suivi"></p>
 </section>
 </main>
 
 <footer class="bande note">
   <p>Projet personnel et expérimental : une indication, pas une garantie. Le prix de votre station peut s'écarter de la moyenne nationale.</p>
-  <p>Sources : prévisions <a href="https://www.data.gouv.fr/api/1/datasets/r/f2b868f5-feb8-4fc7-9735-a4f9632b7e98">Chiffrex</a> (CC BY, data.gouv.fr) ; prix des carburants en France (Licence Ouverte) ; cotations de l'U.S. Energy Information Administration, converties par nos soins ; taux de change de la Banque centrale européenne. Aucune de ces sources ne cautionne ce projet. <a href="https://github.com/0x3CE/carbu-bench">Code et méthode</a>.</p>
+  <p>Sources : prix par station, DGCCRF, flux instantané (Licence Ouverte) ; communes, geo.api.gouv.fr ; prix moyens quotidiens, agrégés par Chiffrex (Licence Ouverte) ; cotations de l'U.S. Energy Information Administration, converties par nos soins ; taux de change de la Banque centrale européenne. Aucune de ces sources ne cautionne ce projet. <a href="https://github.com/0x3CE/carbu-bench">Code et méthode</a>.</p>
 </footer>
 
 <script>
 {
 const DIRECT='https://raw.githubusercontent.com/0x3CE/carbu-bench/main/docs/donnees.json';
 const $=id=>document.getElementById(id), CARB=['gazole','e10'], LE={gazole:'le gazole',e10:'le SP95-E10'}, PER=[30,90,365];
+let LIEU=null, essai=0;
 let D=null, C='gazole', N=90, G=null, actif=-1;
 const jour=s=>{const[a,m,j]=s.split('-').map(Number);return new Date(a,m-1,j)};
 const dit=(s,o)=>jour(s).toLocaleDateString('fr-FR',o);
@@ -210,7 +216,7 @@ function rendre(){
   $('tete').dataset.c=C;
   const[t,r]=conseil(f,vieux);$('titre').textContent=t;$('resume').textContent=r;
   const a=[];
-  if(!D.officielle)a.push(`Essai du ${court(D.date_prevision)} : cette prévision ne compte pas dans le duel.`);
+  if(!D.officielle)a.push(`Essai du ${court(D.date_prevision)} : la publication officielle démarre bientôt.`);
   if(vieux)a.push(`Dernière prévision : ${long(D.date_prevision)}.`);
   $('avis').hidden=!a.length;$('avis').textContent=a.join(' ');
   $('moyenne').textContent=`Prix moyen en France, ${dit(c.historique.at(-1)[0],{day:'numeric',month:'long'})}`;
@@ -228,18 +234,11 @@ function rendre(){
     li.append(el('strong',dit(x.date,{weekday:'short',day:'numeric'}),'jour'),fl,el('b',nb(base+x.variation_c/100,3)+' €'),
       el('span',signe(x.variation_c)+' c','ecart'),el('span',k==='flou'?MOT[k]:`${MOT[k]} (${pct(q)})`,'mot'),m);return li}));
   plein();
-  $('l-ch').hidden=p.every(x=>x.chiffrex_c==null);
-  tableau($('t-prev'),['Date','Prévision','8 fois sur 10','Baisse','Stable','Hausse','Chiffrex'],p.map(x=>[court(x.date),signe(x.variation_c)+' c',
-    `${signe(x.bas_c)} à ${signe(x.haut_c)}`,pct(x.p_baisse),pct(x.p_stable),pct(x.p_hausse),x.chiffrex_c==null?'–':signe(x.chiffrex_c)+' c']));
-  $('t-match').textContent=`Variation annoncée pour ${LE[C]} d'ici ${long(f.date)}, en centimes par litre.`;
-  $('d-nous').textContent=signe(f.variation_c)+' c';
-  $('d-ch').textContent=f.chiffrex_c==null?'à venir':signe(f.chiffrex_c)+' c';
-  const u=D.duel.carburants[C];
-  $('jauge').style.width=Math.min(100,u.jours/D.duel.objectif*100)+'%';
-  $('duel-etat').textContent=u.jours>=D.duel.objectif?u.verdict:u.jours?`${u.jours} jours jugés sur ${D.duel.objectif} avant un premier verdict.`
-    :`Le match commence : premier verdict après ${D.duel.objectif} jours jugés.`;
-  if(u.jours)tableau($('t-duel'),['Erreur moyenne à 7 jours','Centimes par litre'],[['Nous',nb(u['ecm-v1'],2)],['Chiffrex',nb(u.chiffrex,2)],['« Le prix ne bouge pas »',nb(u.naif,2)]]);
-  else $('t-duel').replaceChildren();
+  tableau($('t-prev'),['Date','Prévision','8 fois sur 10','Baisse','Stable','Hausse'],p.map(x=>[court(x.date),signe(x.variation_c)+' c',
+    `${signe(x.bas_c)} à ${signe(x.haut_c)}`,pct(x.p_baisse),pct(x.p_stable),pct(x.p_hausse)]));
+  const u=D.suivi[C];
+  $('suivi').textContent=u.jours?`Depuis le lancement, ${u.jours} prévision${u.jours>1?'s':''} à 7 jours vérifiée${u.jours>1?'s':''} pour ${LE[C]} : ${nb(u.erreur,1)} c d'erreur moyenne par litre.`
+    :'Depuis le lancement, aucune prévision à 7 jours n\'est encore arrivée à échéance. Les résultats s\'afficheront ici.';
   tableau($('t-fiab'),['Chances annoncées','Baisse arrivée','Hausse arrivée'],
     D.fiabilite.filter(x=>x.issue==='baisse').map((x,i)=>{const h=D.fiabilite.filter(y=>y.issue==='hausse')[i];
       return['environ '+Math.round((x.annonce+h.annonce)/2)+' %',x.observe+' %',h.observe+' %']}));
@@ -252,6 +251,51 @@ function plein(){
   $('cout-date').textContent=`prévu ${long(f.date)}`;
   $('cout-ecart').textContent=`Écart prévu : ${signe(e,2)} €. Il peut aller de ${signe(l*f.bas_c/100,2)} € à ${signe(l*f.haut_c/100,2)} €, 8 fois sur 10 selon le modèle.`;
 }
+const API='https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/records';
+const json=u=>fetch(u,{signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
+const km=(a,b)=>{const r=Math.PI/180,x=(b.lon-a.lon)*r*Math.cos((a.lat+b.lat)/2*r),y=(b.lat-a.lat)*r;return 6371*Math.hypot(x,y)};
+const etat=t=>{$('st-etat').textContent=t};
+async function stations(){
+  if(!LIEU)return;
+  const n=++essai,c=C,R=Number($('rayon').value),{lon,lat,nom}=LIEU;
+  etat(`Recherche ${nom}…`);$('stations').replaceChildren();
+  // position arrondie à 0,01° : on demande un peu plus large, puis on mesure ici
+  const q=new URLSearchParams({limit:'100',order_by:c+'_prix',select:`id,adresse,ville,cp,geom,${c}_prix,${c}_maj,${c}_rupture_type`,
+    where:`within_distance(geom,geom'POINT(${lon.toFixed(2)} ${lat.toFixed(2)})',${R+1}km) and ${c}_prix is not null`});
+  let d;
+  try{d=await json(API+'?'+q)}catch{if(n===essai)etat('Le service public des prix ne répond pas. Réessayez dans un instant.');return}
+  if(n!==essai)return;
+  // un prix de plus de 7 jours n'est pas fiable. Les dates sont celles de la station, lues sans conversion.
+  const lim=new Date();lim.setHours(0,0,0,0);lim.setDate(lim.getDate()-7);
+  const l=d.results.filter(s=>s.geom&&!s[c+'_rupture_type']&&s[c+'_maj']&&jour(s[c+'_maj'].slice(0,10))>=lim)
+    .map(s=>({...s,p:s[c+'_prix'],m:s[c+'_maj'],k:km(LIEU,s.geom)})).filter(s=>s.k<=R).sort((a,b)=>a.p-b.p||a.k-b.k).slice(0,8);
+  if(!l.length){etat(`Aucun prix récent pour ${LE[c]} à moins de ${R} km. Essayez un rayon plus large.`);return}
+  const moy=D?D.carburants[c].historique.at(-1)[1]:null,litres=Number($('litres').value),g=moy==null?0:(moy-l[0].p)*litres;
+  etat(`${LE[c][0].toUpperCase()+LE[c].slice(1)} ${nom}, à ${R} km maximum.`+(g>=.5?` La moins chère vous fait économiser ${nb(g,2)} € sur ${litres} litres par rapport à la moyenne nationale.`:''));
+  $('stations').replaceChildren(...l.map(s=>{
+    const li=el('li'),i=el('div'),a=el('a','Itinéraire');
+    i.append(el('strong',s.adresse||'Adresse non précisée'),el('span',`${s.cp??''} ${s.ville??''} · ${nb(s.k,1)} km à vol d'oiseau · prix du ${court(s.m.slice(0,10))} à ${s.m.slice(11,16)}`));
+    a.href=`https://www.google.com/maps/dir/?api=1&destination=${Number(s.geom.lat)},${Number(s.geom.lon)}`;a.target='_blank';a.rel='noopener noreferrer';
+    a.setAttribute('aria-label','Itinéraire vers '+(s.adresse||s.ville));
+    li.append(el('b',nb(s.p,3)+' €'),i,a);return li}));
+}
+$('ici').addEventListener('click',()=>{
+  if(!navigator.geolocation){etat('Votre navigateur ne donne pas la position. Tapez une ville.');return}
+  const n=++essai;etat('Recherche de votre position…');
+  navigator.geolocation.getCurrentPosition(p=>{if(n!==essai)return;LIEU={lon:p.coords.longitude,lat:p.coords.latitude,nom:'autour de vous'};stations()},
+    ()=>{if(n===essai)etat('Position indisponible ou refusée. Tapez une ville ou un code postal.')},{timeout:15000,maximumAge:300000});
+});
+$('chercher').addEventListener('submit',async e=>{
+  e.preventDefault();const v=$('ville').value.trim();if(!v){etat('Tapez une ville ou un code postal.');return}
+  const n=++essai;etat('Recherche de la commune…');
+  try{
+    const r=await json('https://geo.api.gouv.fr/communes?'+new URLSearchParams({[/^\d{5}$/.test(v)?'codePostal':'nom']:v,fields:'nom,centre,codeDepartement',boost:'population',limit:'1'}));
+    if(n!==essai)return;
+    if(!r.length){$('stations').replaceChildren();etat('Commune introuvable. Vérifiez le nom ou le code postal.');return}
+    const[lon,lat]=r[0].centre.coordinates;LIEU={lon,lat,nom:`autour de ${r[0].nom} (${r[0].codeDepartement})`};stations();
+  }catch{if(n===essai)etat('La recherche de commune ne répond pas. Réessayez dans un instant.')}
+});
+$('rayon').addEventListener('change',stations);
 const NS='http://www.w3.org/2000/svg';
 const s=(n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e};
 function dessiner(){
@@ -260,9 +304,9 @@ function dessiner(){
   const svg=$('graphe'),L=svg.clientWidth,H=svg.clientHeight,m={g:46,d:12,h:12,b:28},c=D.carburants[C];
   const der=c.historique.at(-1),base=der[1];
   const pts=c.historique.slice(-N).map(([d,v])=>({d,v}));
-  const fut=c.previsions.map(x=>({d:x.date,n:base+x.variation_c/100,b:base+x.bas_c/100,t:base+x.haut_c/100,c:x.chiffrex_c==null?null:base+x.chiffrex_c/100}));
+  const fut=c.previsions.map(x=>({d:x.date,n:base+x.variation_c/100,b:base+x.bas_c/100,t:base+x.haut_c/100}));
   const t0=jour(pts[0].d),t1=jour(fut.at(-1).d);
-  const v=[...pts.map(p=>p.v),...fut.flatMap(f=>[f.b,f.t,f.c??f.n])];
+  const v=[...pts.map(p=>p.v),...fut.flatMap(f=>[f.b,f.t])];
   const pas=[.01,.02,.05,.1,.2].find(q=>(Math.max(...v)-Math.min(...v))/q<=5)??.5;
   const y0=Math.floor(Math.min(...v)/pas)*pas,y1=Math.ceil(Math.max(...v)/pas)*pas;
   const X=d=>m.g+(jour(d)-t0)/(t1-t0)*(L-m.g-m.d),Y=q=>m.h+(y1-q)/(y1-y0)*(H-m.h-m.b);
@@ -272,18 +316,17 @@ function dessiner(){
   for(let i=0;i<pts.length&&(!i||X(pts[i].d)<L-m.d-100);i+=k)o.push(s('text',{x:X(pts[i].d),y:H-8,'text-anchor':i?'middle':'start'},court(pts[i].d)));
   o.push(s('text',{x:L-m.d,y:H-8,'text-anchor':'end'},court(fut.at(-1).d)));
   const lig=(a,f)=>a.map((p,i)=>(i?'L':'M')+X(p.d).toFixed(1)+' '+Y(f(p)).toFixed(1)).join('');
-  const F=[{d:der[0],n:base,b:base,t:base,c:base},...fut];
+  const F=[{d:der[0],n:base,b:base,t:base},...fut];
   o.push(s('path',{d:lig(F,p=>p.t)+lig([...F].reverse(),p=>p.b).replace('M','L')+'Z',fill:'var(--nous)','fill-opacity':.14}));
   const trait={fill:'none','stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'};
   o.push(s('path',{d:lig(pts,p=>p.v),stroke:'var(--encre)',...trait}));
-  const av=fut.every(f=>f.c!=null),fin=fut.at(-1);
+  const fin=fut.at(-1);
   const point=(y,q)=>s('circle',{cx:X(fin.d),cy:Y(y),r:5,fill:q,stroke:'var(--carte)','stroke-width':2});
-  if(av)o.push(s('path',{d:lig(F,p=>p.c),stroke:'var(--autre)',...trait}),point(fin.c,'var(--autre)'));
   o.push(s('path',{d:lig(F,p=>p.n),stroke:'var(--nous)',...trait}),point(fin.n,'var(--nous)'));
   const vis=s('line',{y1:m.h,y2:H-m.b,stroke:'var(--axe)',visibility:'hidden'});o.push(vis);
   svg.replaceChildren(...o);
   G={L,vis,tout:[...pts.map(p=>({d:p.d,x:X(p.d),l:[['var(--encre)',p.v,'observé']]})),
-    ...fut.map(f=>({d:f.d,x:X(f.d),l:[['var(--nous)',f.n,'nous'],...(f.c==null?[]:[['var(--autre)',f.c,'Chiffrex']])],z:`entre ${nb(f.b,3)} et ${nb(f.t,3)} €`}))]};
+    ...fut.map(f=>({d:f.d,x:X(f.d),l:[['var(--nous)',f.n,'nous']],z:`entre ${nb(f.b,3)} et ${nb(f.t,3)} €`}))]};
   montrer(actif);
 }
 function montrer(i){
@@ -299,7 +342,7 @@ const svg=$('graphe');
 svg.addEventListener('pointermove',e=>{if(!G)return;const x=e.clientX-svg.getBoundingClientRect().left;let k=0;G.tout.forEach((p,i)=>{if(Math.abs(p.x-x)<Math.abs(G.tout[k].x-x))k=i});montrer(k)});
 svg.addEventListener('pointerleave',()=>montrer(-1));svg.addEventListener('blur',()=>montrer(-1));
 svg.addEventListener('keydown',e=>{if(!G||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const n=G.tout.length;montrer(actif<0?n-1:Math.max(0,Math.min(n-1,actif+(e.key==='ArrowRight'?1:-1))))});
-CARB.forEach(c=>$('b-'+c).addEventListener('click',()=>{C=c;if(D)rendre()}));
+CARB.forEach(c=>$('b-'+c).addEventListener('click',()=>{C=c;if(D)rendre();stations()}));
 PER.forEach(n=>$('p-'+n).addEventListener('click',()=>{N=n;actif=-1;dessiner()}));
 $('litres').addEventListener('input',()=>{if(D)plein()});
 const ro=new ResizeObserver(dessiner);ro.observe(svg);

@@ -29,11 +29,10 @@ def test_page_reprend_la_prevision_jugee(tmp_path):
     assert [p["h"] for p in g["previsions"]] == list(range(1, 8))
     attendu = prev[(prev.modele == duel.JUGEE) & (prev.carburant == "gazole") & (prev.horizon == 7)]
     assert g["previsions"][-1]["variation_c"] == pytest.approx(attendu.variation_predite_c.item(), abs=0.006)
-    assert g["previsions"][-1]["chiffrex_c"] is not None
     # rien après la veille de la prévision, et un an au plus
     assert g["historique"][-1][0] == "2027-01-14" and len(g["historique"]) == page.HISTORIQUE
-    assert d["duel"]["carburants"]["gazole"]["jours"] == 20
-    assert "NaN" not in json.dumps(d)
+    assert d["suivi"]["gazole"]["jours"] == 20 and d["suivi"]["gazole"]["erreur"] < 1
+    assert "NaN" not in json.dumps(d) and "chiffrex" not in json.dumps(d)
 
 
 def test_sans_prevision_page_inchangee(tmp_path, monkeypatch):

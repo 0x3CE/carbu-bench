@@ -36,38 +36,34 @@ def fiabilite(chemin: Path) -> list[dict]:
             for i, _, _, a, o, n in re.findall(motif, chemin.read_text(encoding="utf-8"))]
 
 
-def etat_duel(donnees: Path) -> dict:
+def suivi(donnees: Path) -> dict:
+    """Nos prévisions à J+7 arrivées à échéance : nombre et erreur moyenne (c/L)."""
     chiffrex, prix = duel.lire_chiffrex(donnees / "chiffrex" / "national")
     nous = duel.lire_nous(donnees / "nous")
     e = duel.comparer(chiffrex, prix, nous) if len(nous) else pd.DataFrame()
-    etat = {"objectif": duel.PROVISOIRE, "carburants": {}}
+    etat = {}
     for c in duel.JUGES:
         x = e[(e.carburant == c) & (e.horizon == 7)] if len(e) else e
-        etat["carburants"][c] = {"jours": int(x["origine"].nunique()) if len(x) else 0}
+        etat[c] = {"jours": len(x)}
         if len(x):
-            etat["carburants"][c] |= {n: round(float(x["abs_" + n].mean()), 2)
-                                      for n in ("naif", "chiffrex", duel.JUGEE)}
-            etat["carburants"][c]["verdict"] = duel.verdict(x).replace("*", "")
+            etat[c]["erreur"] = round(float(x["abs_" + duel.JUGEE].mean()), 2)
     return etat
 
 
 def construire(prev: pd.DataFrame, prix: pd.DataFrame, donnees: Path, officielle: bool) -> dict:
     j = pd.Timestamp(prev["date_prevision"].iloc[0])
-    chiffrex, _ = duel.lire_chiffrex(donnees / "chiffrex" / "national")
     sortie = {"genere_le_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
               "date_prevision": f"{j:%Y-%m-%d}", "officielle": officielle, "carburants": {},
-              "duel": etat_duel(donnees), "fiabilite": fiabilite(RACINE / "resultats" / "etape3_probas.md")}
+              "suivi": suivi(donnees), "fiabilite": fiabilite(RACINE / "resultats" / "etape3_probas.md")}
     for c in duel.JUGES:
         passe = prix[c].dropna()[:j - pd.Timedelta(days=1)].tail(HISTORIQUE)
         p = prev[(prev.carburant == c) & (prev.modele == duel.JUGEE)].sort_values("horizon")
-        ch = chiffrex[(chiffrex.carburant == c) & (chiffrex.origine == j)].set_index("horizon")["chiffrex"]
         sortie["carburants"][c] = {
             "historique": [[f"{d:%Y-%m-%d}", round(float(v), 4)] for d, v in passe.items()],
             "previsions": [{
                 "h": int(r.horizon), "date": r.date_cible, "variation_c": round(r.variation_predite_c, 2),
                 "bas_c": round(r.q10_c, 2), "haut_c": round(r.q90_c, 2),
                 "p_baisse": round(r.p_baisse, 3), "p_stable": round(r.p_stable, 3), "p_hausse": round(r.p_hausse, 3),
-                "chiffrex_c": round(float(ch[r.horizon]), 2) if r.horizon in ch.index else None,
             } for r in p.itertuples()]}
     return sortie
 
