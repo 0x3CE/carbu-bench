@@ -67,10 +67,15 @@ input[type=range]{width:100%;height:44px;accent-color:var(--nous)}
 .prix p{grid-column:1/-1;margin:0}
 
 .chercher{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;margin-bottom:12px}
-.chercher>*{min-height:48px;border-radius:10px;border:1px solid var(--axe);background:var(--page);color:var(--encre);font:16px system-ui,sans-serif;padding:0 16px}
+.chercher>:not(div),.chercher input{min-height:48px;border-radius:10px;border:1px solid var(--axe);background:var(--page);color:var(--encre);font:16px system-ui,sans-serif;padding:0 16px}
 .chercher button{font-weight:600}
 .chercher .plein-b{background:var(--encre);color:var(--carte);border-color:var(--encre)}
-.chercher input{flex:1 1 200px}
+.saisie{position:relative;flex:1 1 220px}
+.chercher input{width:100%}
+#idees{position:absolute;z-index:10;top:calc(100% + 6px);left:0;right:0;margin:0;padding:6px;list-style:none;background:var(--carte);border:1px solid var(--axe);border-radius:12px;box-shadow:0 8px 24px #0004}
+#idees li{padding:9px 12px;border-radius:8px;cursor:pointer;line-height:1.3}
+#idees li[aria-selected=true]{background:var(--trait)}
+#idees span{display:block;font-size:14px;color:var(--gris)}
 .lieu{display:grid;gap:12px 32px;margin-top:16px}
 @media(min-width:900px){.lieu:has(li){grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
 .carte{position:relative;isolation:isolate;overflow:hidden;height:min(560px,64vh);border-radius:14px;background:light-dark(#e6e9e4,#c9ccc7);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
@@ -151,7 +156,7 @@ summary{cursor:pointer;min-height:44px;line-height:44px;color:var(--gris)}
   <h2>Les moins chères autour de vous</h2>
   <form class="chercher" id="chercher">
     <button type="button" id="ici" class="plein-b">Autour de moi</button>
-    <input id="ville" type="search" placeholder="Ville ou code postal" aria-label="Ville ou code postal" autocomplete="address-level2" enterkeyhint="search">
+    <div class="saisie"><input id="ville" type="search" placeholder="Ville ou code postal" aria-label="Ville ou code postal" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="idees"><ul id="idees" role="listbox" aria-label="Communes proposées" hidden></ul></div>
     <select id="rayon" aria-label="Rayon"><option value="5">5 km</option><option value="10" selected>10 km</option><option value="20">20 km</option></select>
     <button id="ok">Chercher</button>
   </form>
@@ -468,14 +473,44 @@ $('ici').addEventListener('click',()=>{
   navigator.geolocation.getCurrentPosition(p=>{if(n!==essai)return;LIEU={lon:p.coords.longitude,lat:p.coords.latitude,nom:'autour de vous',moi:true};stations()},
     ()=>{if(n===essai)etat('Position indisponible ou refusée. Tapez une ville ou un code postal.')},{timeout:15000,maximumAge:300000});
 });
+const communes=(v,n)=>json('https://geo.api.gouv.fr/communes?'+new URLSearchParams({[/^\d{5}$/.test(v)?'codePostal':'nom']:v,fields:'nom,centre,codesPostaux,codeDepartement,departement',boost:'population',limit:n}))
+  .then(r=>r.filter(c=>c.centre));
+function allerA(c){
+  fermer();$('ville').value=c.nom;
+  const[lon,lat]=c.centre.coordinates;LIEU={lon,lat,nom:`autour de ${c.nom} (${c.codeDepartement})`};return stations();
+}
+// suggestions pendant la frappe
+let idees=[],rang=-1,frappe=0,attente;
+function fermer(){frappe++;clearTimeout(attente);idees=[];rang=-1;$('idees').hidden=true;$('ville').setAttribute('aria-expanded','false');$('ville').setAttribute('aria-activedescendant','')}
+function viser(k){
+  rang=k;$('idees').replaceChildren(...idees.map((c,i)=>{
+    const li=el('li',c.nom),cp=c.codesPostaux??[];li.id='idee-'+i;li.setAttribute('role','option');li.setAttribute('aria-selected',i===k);
+    li.append(el('span',[cp.length>1?`${cp[0]} et autres`:cp[0],c.departement?.nom].filter(Boolean).join(' · ')));
+    li.addEventListener('pointerdown',e=>e.preventDefault());li.addEventListener('click',()=>allerA(c));return li}));
+  $('ville').setAttribute('aria-activedescendant',k<0?'':'idee-'+k);
+}
+$('ville').addEventListener('input',()=>{
+  const v=$('ville').value.trim(),n=++frappe;clearTimeout(attente);
+  if(v.length<2||/^\d{1,4}$/.test(v)){fermer();return}
+  attente=setTimeout(async()=>{
+    try{const r=await communes(v,'6');if(n!==frappe)return;idees=r;viser(-1);$('idees').hidden=!r.length;$('ville').setAttribute('aria-expanded',r.length>0)}
+    catch{if(n===frappe)fermer()}
+  },180);
+});
+$('ville').addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&idees.length){e.preventDefault();fermer()}
+  if(!idees.length||!['ArrowDown','ArrowUp'].includes(e.key))return;
+  e.preventDefault();const n=idees.length;viser(e.key==='ArrowDown'?(rang+1)%n:rang<=0?n-1:rang-1);
+});
+$('ville').addEventListener('blur',fermer);
 $('chercher').addEventListener('submit',async e=>{
-  e.preventDefault();const v=$('ville').value.trim();if(!v){etat('Tapez une ville ou un code postal.');return}
+  e.preventDefault();if(rang>=0){allerA(idees[rang]);return}
+  const v=$('ville').value.trim();fermer();if(!v){etat('Tapez une ville ou un code postal.');return}
   const n=++essai;etat('Recherche de la commune…');
   try{
-    const r=await json('https://geo.api.gouv.fr/communes?'+new URLSearchParams({[/^\d{5}$/.test(v)?'codePostal':'nom']:v,fields:'nom,centre,codeDepartement',boost:'population',limit:'1'}));
-    if(n!==essai)return;
+    const r=await communes(v,'1');if(n!==essai)return;
     if(!r.length){$('stations').replaceChildren();etat('Commune introuvable. Vérifiez le nom ou le code postal.');return}
-    const[lon,lat]=r[0].centre.coordinates;LIEU={lon,lat,nom:`autour de ${r[0].nom} (${r[0].codeDepartement})`};stations();
+    allerA(r[0]);
   }catch{if(n===essai)etat('La recherche de commune ne répond pas. Réessayez dans un instant.')}
 });
 $('rayon').addEventListener('change',stations);
