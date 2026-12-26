@@ -1,8 +1,8 @@
 name: publier
 on:
-  schedule:                  # sept chances avant la limite de 05:00 UTC ; la première qui réussit suffit
-    - cron: "12,42 2,3 * * *"
-    - cron: "2,17,32 4 * * *"
+  schedule:
+    - cron: "17 18-23 * * *"
+    - cron: "17 0-4 * * *"
   workflow_dispatch:         # à la main : la prévision est un simple essai, elle n'est pas enregistrée
 permissions:
   contents: write
