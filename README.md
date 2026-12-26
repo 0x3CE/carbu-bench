@@ -19,6 +19,7 @@ et mieux que « demain = aujourd'hui » ? Règles du duel : voir `CLAUDE.md`. Ch
 - `carbu/experts.py`, `carbu/boosting.py`, `carbu/melange.py` : `melange-v1`, la version affichée et jugée. Moyenne de sept modèles, dont des arbres boostés. `scripts/etape4_melange.py` → `resultats/etape4_melange.md`.
 - `scripts/publier.py` → `data/nous/` : prévision du jour, avant 05:00 UTC (`--essai --local` pour l'afficher sans l'enregistrer).
 - `scripts/duel.py` → `resultats/duel.md` : tableau du duel, mis à jour chaque nuit.
+- `scripts/controle.py` : vérifie chaque jour que les données sont là, complètes et plausibles. Avec `--issue`, ouvre une issue GitHub en cas de panne et la ferme au retour à la normale.
 - `docs/` : le site (GitHub Pages), sans dépendance ni build. Quatre pages (`index`, `stations`, `previsions`, `comprendre`), `y.html` (choix de l'appli après le QR code), `css/`, `js/` (modules). `scripts/page.py` prépare `docs/donnees.json` chaque nuit.
 - `tests/web/` : tests du site (`node --test tests/web/*.test.mjs`, Node 22 ou plus). Voir le site en local : `python3 -m http.server -d docs 8000`, puis http://localhost:8000.
 - `data/prix_quotidiens/` : `instantanes.csv` (chaque instantané et l'heure où nous l'avons vu), `revisions.csv`, `manifeste.csv` (chaque tentative, même ratée).
