@@ -71,3 +71,5 @@ tentative_utc,source,statut,octets,sha256,derniere_date,nouveaux,revises,detail
 2026-12-31T01:08:34+00:00,bce,ok,1498135,2a8b4e7ab8871999f66332e751ae059d2a8788aa98c5243fb55788c50d9de416,2026-12-30,0,0,
 2026-12-31T09:34:51+00:00,eia,echec_telechargement,,,,0,0,The read operation timed out
 2026-12-31T09:38:07+00:00,bce,ok,1498135,2a8b4e7ab8871999f66332e751ae059d2a8788aa98c5243fb55788c50d9de416,2026-12-30,0,0,
+2026-12-31T12:40:10+00:00,eia,echec_telechargement,,,,0,0,The read operation timed out
+2026-12-31T12:42:36+00:00,bce,ok,1498135,2a8b4e7ab8871999f66332e751ae059d2a8788aa98c5243fb55788c50d9de416,2026-12-30,0,0,
